@@ -304,6 +304,12 @@ if(x)db={...db,...x};
 }catch(e){}
 db.supplierPayments=db.supplierPayments||[];
 db.payments=db.payments||[];
+db.warranties=db.warranties||[];
+db.purchases=db.purchases||[];
+db.customers=db.customers||[];
+db.products=db.products||[];
+db.sales=db.sales||[];
+db.settings=db.settings||{};
 }
 function show(id){
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
@@ -362,6 +368,28 @@ Object.values(map).forEach(s=>s.due=Math.max(0,s.purchased-s.paid));
 return Object.values(map);
 }
 
+/* WARRANTY CALCULATION: months are converted into actual days */
+function warrantyDays(period,custom){
+if(period==="custom")return Math.max(0,Number(custom)||0);
+let months=Number(period);
+if(months===6)return 180;
+if(months===12)return 365;
+if(months===24)return 730;
+if(months===36)return 1095;
+return 0;
+}
+function warrantyText(period,custom,days){
+let d=Number(days)||warrantyDays(period,custom);
+if(!d)return tr("none");
+let name="";
+if(String(period)==="6")name=msg("6 Months","6 ماہ");
+else if(String(period)==="12")name=msg("1 Year","1 سال");
+else if(String(period)==="24")name=msg("2 Years","2 سال");
+else if(String(period)==="36")name=msg("3 Years","3 سال");
+else name=msg("Custom","اپنی مدت");
+return name+" ("+d+" "+msg("Days","دن")+")";
+}
+
 function saveProduct(){
 let name=val("pName");
 if(!name)return alert(msg("Enter item name","سامان کا نام لکھیں"));
@@ -386,8 +414,7 @@ db.products=db.products.filter(p=>p.id!==id);save();renderProducts();fillSelects
 }
 }
 function warrantyLabel(p){
-let d=p.warranty==="custom"?Number(p.custom):Number(p.warranty);
-return d?d+" "+msg("days","دن"):tr("none");
+return warrantyText(p.warranty,p.custom);
 }
 function renderProducts(){
 let q=val("productSearch").toLowerCase();
@@ -431,11 +458,16 @@ let customer=val("sCustomer")||"Walk-in Customer",phone=val("sPhone"),id="B"+Dat
 let sale={id,date:today(),customer,phone,items:JSON.parse(JSON.stringify(cart)),subtotal,discount,total,received,due:total-received,method:val("sMethod")};
 for(let x of cart){
 db.products.find(p=>p.id===x.id).qty-=x.qty;
-let days=x.warranty==="custom"?Number(x.custom):Number(x.warranty);
+let days=warrantyDays(x.warranty,x.custom);
 if(days>0){
 let expiry=new Date(today()+"T12:00:00");
 expiry.setDate(expiry.getDate()+days);
-db.warranties.push({id:"W"+Date.now()+Math.random().toString(16).slice(2,6),bill:id,customer,phone,product:x.name,model:x.model,serial:"",start:today(),expiry:expiry.toISOString().slice(0,10),days});
+db.warranties.push({
+id:"W"+Date.now()+Math.random().toString(16).slice(2,6),
+bill:id,customer,phone,product:x.name,model:x.model,serial:"",
+start:today(),expiry:expiry.toISOString().slice(0,10),
+days,period:x.warranty,custom:x.custom
+});
 }
 }
 db.sales.push(sale);
@@ -501,6 +533,7 @@ return `<tr><td>${esc(w.customer)}</td><td>${esc(w.phone)}</td><td>${esc(w.produ
 function printWarranty(id){
 let w=db.warranties.find(x=>x.id===id);if(!w)return;
 let s=db.settings;
+let period=warrantyText(w.period,w.custom,w.days);
 printPage(`<h2>${esc(s.name||"Tashfeen Electric & Electronics Store")}</h2>
 <h3>${msg("PRODUCT WARRANTY CARD","پروڈکٹ وارنٹی کارڈ")}</h3><hr>
 <p>${msg("Customer","گاہک")}: ${esc(w.customer)}</p>
@@ -509,7 +542,7 @@ printPage(`<h2>${esc(s.name||"Tashfeen Electric & Electronics Store")}</h2>
 <p>${msg("Model","ماڈل")}: ${esc(w.model)}</p>
 <p>${msg("Serial Number","سیریل نمبر")}: ${esc(w.serial||"-")}</p>
 <p>${msg("Bill Number","بل نمبر")}: ${w.bill}</p>
-<p>${msg("Warranty Period","وارنٹی کی مدت")}: ${w.days} ${msg("Days","دن")}</p>
+<p>${msg("Warranty Period","وارنٹی کی مدت")}: ${period}</p>
 <p>${msg("Start Date","شروع ہونے کی تاریخ")}: ${w.start}</p>
 <p>${msg("Expiry Date","ختم ہونے کی تاریخ")}: ${w.expiry}</p><hr>
 <p>${msg("Warranty is subject to company terms and conditions.","وارنٹی کمپنی کی شرائط کے مطابق ہوگی۔")}</p>
@@ -532,7 +565,7 @@ printPage(`<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2>
 <h3>${msg("Grand Total","کل رقم")}: ${money(s.total)}</h3>
 <p>${msg("Received","وصول")}: ${money(s.received)} | ${msg("Due","بقایا")}: ${money(s.due)}</p>
 <hr><h3>${msg("Warranty Details","وارنٹی کی تفصیل")}</h3>
-${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${w.days} ${msg("Days","دن")} — ${msg("Expiry","اختتام")}: ${w.expiry}</p>`).join(""):msg("No warranty on this bill","اس بل پر وارنٹی نہیں")}
+${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — ${msg("Expiry","اختتام")}: ${w.expiry}</p>`).join(""):msg("No warranty on this bill","اس بل پر وارنٹی نہیں")}
 <p>${esc(st.note||msg("Thank you for shopping!","خریداری کا شکریہ!"))}</p>`);
 }
 function printPage(content){
