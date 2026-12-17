@@ -368,7 +368,7 @@ Object.values(map).forEach(s=>s.due=Math.max(0,s.purchased-s.paid));
 return Object.values(map);
 }
 
-/* WARRANTY CALCULATION: months are converted into actual days */
+/* Warranty period display and expiry calculation */
 function warrantyDays(period,custom){
 if(period==="custom")return Math.max(0,Number(custom)||0);
 let months=Number(period);
@@ -378,16 +378,18 @@ if(months===24)return 730;
 if(months===36)return 1095;
 return 0;
 }
+
+/* Display only the period name, not the internal day calculation */
 function warrantyText(period,custom,days){
-let d=Number(days)||warrantyDays(period,custom);
-if(!d)return tr("none");
-let name="";
-if(String(period)==="6")name=msg("6 Months","6 ماہ");
-else if(String(period)==="12")name=msg("1 Year","1 سال");
-else if(String(period)==="24")name=msg("2 Years","2 سال");
-else if(String(period)==="36")name=msg("3 Years","3 سال");
-else name=msg("Custom","اپنی مدت");
-return name+" ("+d+" "+msg("Days","دن")+")";
+if(String(period)==="6")return msg("6 Months","6 ماہ");
+if(String(period)==="12")return msg("1 Year","1 سال");
+if(String(period)==="24")return msg("2 Years","2 سال");
+if(String(period)==="36")return msg("3 Years","3 سال");
+if(String(period)==="custom"){
+let d=Number(custom)||Number(days)||0;
+return d>0?d+" "+msg("Days","دن"):tr("none");
+}
+return tr("none");
 }
 
 function saveProduct(){
@@ -585,7 +587,12 @@ function sendWhatsApp(id){
 let s=db.sales.find(x=>x.id===id);if(!s)return;
 let phone=s.phone.replace(/\D/g,"");
 if(phone.startsWith("0"))phone="92"+phone.slice(1);
-let text=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;
+let text=`Tashfeen Electric & Electronics Store
+Bill: ${s.id}
+Customer: ${s.customer}
+Total: ${s.total}
+Received: ${s.received}
+Due: ${s.due}`;
 if(!phone)return alert(text);
 window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text),"_blank");
 }
