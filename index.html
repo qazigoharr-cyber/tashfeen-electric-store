@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tashfeen Electric & Electronics</title>
+<style>
+:root{--navy:#12304a;--blue:#176b87;--bg:#f3f6f8;--green:#16845b;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17212b}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:18px 15px}
+header h1{font-size:21px;margin:0 0 5px}header p{margin:0;font-size:12px;opacity:.9}
+nav{display:flex;gap:7px;overflow:auto;padding:9px;background:#fff;position:sticky;top:0;z-index:2;box-shadow:0 2px 5px #0001}
+nav button{white-space:nowrap;border:0;background:#e8eef2;color:#12304a;padding:10px 12px;border-radius:9px;font-weight:bold}
+nav button.active{background:var(--blue);color:white}
+main{padding:12px;max-width:950px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border-radius:13px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #0000000a}
+h2{font-size:18px;margin:0 0 12px;color:var(--navy)}h3{font-size:15px;margin:12px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#edf5f8;border-radius:10px;padding:12px}.stat small{display:block;color:#53636e}.stat strong{font-size:20px;display:block;margin-top:5px}
+label{display:block;font-size:13px;font-weight:bold;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd6dc;border-radius:8px;font-size:15px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary,.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:11px 14px;font-weight:bold}
+button.good{background:var(--green);color:#fff;border:0;border-radius:9px;padding:10px}
+button.danger{background:var(--red);color:#fff;border:0;border-radius:9px;padding:9px}
+button.light{background:#e8eef2;border:0;border-radius:9px;padding:9px;color:#17364a}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid #e5eaee}th{background:#f2f6f8}
+.tablewrap{overflow:auto}.muted{color:#60717c;font-size:12px}.total{font-size:18px;font-weight:bold;color:var(--navy)}
+.notice{background:#fff7df;border:1px solid #f0dfaa;border-radius:9px;padding:10px;font-size:12px;line-height:1.5}
+#billPrint{display:none}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media print{body{background:#fff}header,nav,main>*:not(#billPrint){display:none!important}#billPrint{display:block!important;padding:15px;color:#000}#billPrint table{font-size:12px}#billPrint th{background:#eee!important}}
+</style>
+</head>
+<body>
+<header><h1>Tashfeen Electric & Electronics</h1><p>Shop Management • Sales • Stock • Khata • Warranty</p></header>
+<nav id="nav">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="products">Products / Stock</button>
+<button data-tab="sale">New Sale / Bill</button><button data-tab="purchase">Purchase</button>
+<button data-tab="customers">Customers / Khata</button><button data-tab="history">Records</button>
+<button data-tab="settings">Settings / Backup</button>
+</nav>
+<main>
+<section id="home" class="panel active">
+<div class="card"><h2>Business Dashboard</h2><div class="grid">
+<div class="stat"><small>Total products</small><strong id="sProducts">0</strong></div>
+<div class="stat"><small>Today's sales</small><strong id="sToday">Rs 0</strong></div>
+<div class="stat"><small>Customer balance</small><strong id="sDue">Rs 0</strong></div>
+<div class="stat"><small>Low stock items</small><strong id="sLow">0</strong></div>
+</div></div>
+<div class="card"><h2>Quick Guide</h2><p class="muted">Pehle Products mein apna maal add karein. Phir New Sale se bill banayein. Data isi browser/device mein save hota hai.</p><div class="notice">Zaroori: Is pehli version mein data aapke isi phone/browser mein rahega. Phone change ya browser data clear karne se pehle Settings se backup download karein. Cloud sync abhi shamil nahi.</div></div>
+</section>
+
+<section id="products" class="panel">
+<div class="card"><h2>Product add / update</h2><div class="formgrid">
+<div><label>Item name</label><input id="pName" placeholder="مثلاً LED Bulb"></div>
+<div><label>Company / model</label><input id="pModel" placeholder="Company ya model"></div>
+<div><label>Purchase price (Rs)</label><input id="pBuy" type="number" min="0"></div>
+<div><label>Sale price (Rs)</label><input id="pSell" type="number" min="0"></div>
+<div><label>Quantity</label><input id="pQty" type="number" min="0" value="0"></div>
+<div><label>Low stock alert at</label><input id="pMin" type="number" min="0" value="2"></div>
+</div><div class="actions"><button class="primary" onclick="addProduct()">Save product</button></div></div>
+<div class="card"><h2>Stock list</h2><input id="productSearch" placeholder="Search item..." oninput="renderProducts()"><div class="tablewrap"><table><thead><tr><th>Item</th><th>Buy</th><th>Sale</th><th>Qty</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+
+<section id="sale" class="panel">
+<div class="card"><h2>New sale / customer bill</h2>
+<div class="formgrid"><div><label>Customer name</label><input id="cName" placeholder="Customer name"></div><div><label>Mobile number (with country code)</label><input id="cPhone" placeholder="923xxxxxxxxx"></div></div>
+<div class="row"><div><label>Choose product</label><select id="saleProduct"></select></div><div><label>Quantity</label><input id="saleQty" type="number" min="1" value="1"></div></div>
+<div class="actions"><button class="primary" onclick="addToCart()">Add item to bill</button></div>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th><th></th></tr></thead><tbody id="cartRows"></tbody></table></div>
+<div class="row"><div><label>Bill discount type</label><select id="discountType" onchange="calcBill()"><option value="amount">Fixed Rs</option><option value="percent">Percentage %</option></select></div><div><label>Discount value</label><input id="discountValue" type="number" min="0" value="0" oninput="calcBill()"></div></div>
+<div class="row"><div><label>Amount received (Rs)</label><input id="received" type="number" min="0" value="0" oninput="calcBill()"></div><div><label>Payment method</label><select id="payMethod"><option>Cash</option><option>Bank transfer</option><option>Other</option></select></div></div>
+<p>Subtotal: <b id="subTotal">Rs 0</b></p><p>Discount: <b id="discountShown">Rs 0</b></p><p class="total">Net total: <span id="netTotal">Rs 0</span></p><p>Balance / Udhaar: <b id="balanceShown">Rs 0</b></p>
+<div class="actions"><button class="good" onclick="completeSale()">Save sale & make bill</button><button class="light" onclick="clearCart()">Clear bill</button></div>
+</div>
+<div class="card" id="lastBillCard" style="display:none"><h2>Last bill sharing</h2><div class="actions"><button class="primary" onclick="window.print()">Print bill</button><button class="good" onclick="shareWhatsApp()">WhatsApp bill</button><button class="light" onclick="sendSMS()">SMS reminder</button></div><p class="muted">WhatsApp aur SMS button customer ke phone par message tayyar karte hain; bhejne se pehle aap khud Send dabayenge.</p></div>
+</section>
+
+<section id="purchase" class="panel">
+<div class="card"><h2>Purchase stock</h2><label>Choose product</label><select id="purchaseProduct"></select><div class="row"><div><label>Quantity purchased</label><input id="purchaseQty" type="number" min="1" value="1"></div><div><label>Cost per item (Rs)</label><input id="purchaseCost" type="number" min="0"></div></div><label>Supplier name</label><input id="supplier" placeholder="Supplier"><div class="actions"><button class="primary" onclick="savePurchase()">Save purchase</button></div></div>
+</section>
+
+<section id="customers" class="panel">
+<div class="card"><h2>Customer khata / payment received</h2><label>Customer name</label><input id="payCustomer" placeholder="Customer name"><label>Mobile</label><input id="payPhone" placeholder="923xxxxxxxxx"><label>Payment received (Rs)</label><input id="payAmount" type="number" min="1"><div class="actions"><button class="primary" onclick="receivePayment()">Save payment</button></div></div>
+<div class="card"><h2>Customer balances</h2><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Balance</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+</section>
+
+<section id="history" class="panel">
+<div class="card"><h2>Sales / purchase records</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+
+<section id="settings" class="panel">
+<div class="card"><h2>Shop details for bill</h2><label>Shop mobile number</label><input id="shopPhone" placeholder="Your shop number"><label>Shop address</label><input id="shopAddress" placeholder="Shop address"><label>Bill footer / note</label><input id="billNote" placeholder="Thank you for shopping!"><div class="actions"><button class="primary" onclick="saveSettings()">Save shop details</button></div></div>
+<div class="card"><h2>Backup / restore</h2><p class="muted">Apne data ki copy download karein. Backup file ko safe jagah rakhein.</p><div class="actions"><button class="primary" onclick="backup()">Download backup</button><button class="light" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreBackup(event)"></div></div>
+</section>
+<div id="billPrint"></div>
+</main>
+<script>
+const KEY='tashfeenBusinessV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[],"purchases":[],"payments":[],"customers":[],"settings":{}}');
+let cart=[],lastBill=null;
+const money=n=>'Rs '+(Number(n)||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='home')renderHome();if(id==='products')renderProducts();if(id==='sale'){fillSelects();renderCart()}if(id==='purchase')fillSelects();if(id==='customers')renderCustomers();if(id==='history')renderHistory()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function addProduct(){let name=pName.value.trim();if(!name)return alert('Item ka naam likhein');let p={id:Date.now(),name,model:pModel.value,buy:+pBuy.value||0,sell:+pSell.value||0,qty:+pQty.value||0,min:+pMin.value||0};db.products.push(p);save();['pName','pModel','pBuy','pSell'].forEach(id=>document.getElementById(id).value='');pQty.value=0;renderProducts();fillSelects();alert('Product save ho gaya')}
+function renderProducts(){let q=(productSearch.value||'').toLowerCase();productRows.innerHTML=db.products.filter(p=>(p.name+' '+p.model).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><small>${esc(p.model||'')}</small></td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.qty}</td><td><button class="danger" onclick="delProduct(${p.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">Abhi koi product nahi.</td></tr>';fillSelects()}
+function delProduct(id){if(confirm('Is product ko delete karna hai?')){db.products=db.products.filter(p=>p.id!==id);save();renderProducts()}}
+function fillSelects(){let opts=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} — Stock ${p.qty}</option>`).join('');saleProduct.innerHTML=opts;purchaseProduct.innerHTML=opts}
+function addToCart(){let p=db.products.find(x=>x.id==saleProduct.value),q=+saleQty.value;if(!p)return alert('Pehle product add karein');if(q<1||q>p.qty)return alert('Stock mein itni quantity mojood nahi');let found=cart.find(x=>x.id===p.id);if(found){if(found.qty+q>p.qty)return alert('Stock kam hai');found.qty+=q}else cart.push({id:p.id,name:p.name,qty:q,rate:p.sell});renderCart()}
+function renderCart(){cartRows.innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty*x.rate)}</td><td><button class="danger" onclick="cart.splice(${i},1);renderCart()">X</button></td></tr>`).join('');calcBill()}
+function calcBill(){let sub=cart.reduce((s,x)=>s+x.qty*x.rate,0),v=Math.max(0,+discountValue.value||0),disc=discountType.value==='percent'?sub*Math.min(v,100)/100:Math.min(v,sub),net=sub-disc,rec=Math.min(Math.max(0,+received.value||0),net);subTotal.textContent=money(sub);discountShown.textContent=money(disc);netTotal.textContent=money(net);balanceShown.textContent=money(net-rec);return{sub,disc,net,rec,balance:net-rec}}
+function clearCart(){cart=[];renderCart();cName.value='';cPhone.value='';discountValue.value=0;received.value=0}
+function completeSale(){if(!cart.length)return alert('Bill mein item add karein');let t=calcBill();if(t.rec>t.net)return alert('Received amount zyada hai');let customer=cName.value.trim()||'Walk-in customer',phone=cPhone.value.trim();cart.forEach(x=>{let p=db.products.find(p=>p.id===x.id);p.qty-=x.qty});let bill={id:Date.now(),date:new Date().toISOString(),customer,phone,items:cart.map(x=>({...x})),...t,method:payMethod.value};db.sales.push(bill);let c=db.customers.find(x=>x.phone===phone&&phone)||db.customers.find(x=>x.name.toLowerCase()===customer.toLowerCase());if(!c){c={name:customer,phone,balance:0};db.customers.push(c)}c.balance+=t.balance;save();lastBill=bill;makePrintable(bill);lastBillCard.style.display='block';clearCart();renderHome();renderProducts();renderCustomers();alert('Sale save ho gayi. Ab Print ya WhatsApp kar sakte hain.')}
+function makePrintable(b){let shop=db.settings;billPrint.innerHTML=`<h2 style="text-align:center">${esc('Tashfeen Electric & Electronics')}</h2><p style="text-align:center">${esc(shop.address||'')} ${shop.phone?' | '+esc(shop.phone):''}</p><hr><p>Bill #: ${b.id}<br>Date: ${new Date(b.date).toLocaleString()}<br>Customer: ${esc(b.customer)}<br>Mobile: ${esc(b.phone||'-')}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${b.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.rate)}</td><td>${money(x.qty*x.rate)}</td></tr>`).join('')}</table><p>Subtotal: ${money(b.sub)}<br>Discount: ${money(b.disc)}<br><b>Net total: ${money(b.net)}</b><br>Received: ${money(b.rec)}<br>Balance: ${money(b.balance)}</p><p style="text-align:center">${esc(shop.note||'Thank you for shopping!')}</p>`}
+function shareWhatsApp(){if(!lastBill)return;let b=lastBill,msg=`Tashfeen Electric & Electronics\nBill #${b.id}\nCustomer: ${b.customer}\n${b.items.map(x=>`${x.name} x ${x.qty} = ${money(x.qty*x.rate)}`).join('\n')}\nSubtotal: ${money(b.sub)}\nDiscount: ${money(b.disc)}\nTotal: ${money(b.net)}\nReceived: ${money(b.rec)}\nBalance: ${money(b.balance)}\nShukriya!`;let phone=(b.phone||'').replace(/\D/g,'');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
+function sendSMS(){if(!lastBill)return;let b=lastBill,phone=(b.phone||'').replace(/\D/g,'');if(!phone)return alert('Customer mobile number nahi diya');let msg=`Tashfeen Electric: Bill ${b.id}. Total ${b.net}, received ${b.rec}, balance ${b.balance}. Shukriya.`;location.href='sms:'+phone+'?body='+encodeURIComponent(msg)}
+function savePurchase(){let p=db.products.find(x=>x.id==purchaseProduct.value),q=+purchaseQty.value,cost=+purchaseCost.value;if(!p||q<1)return alert('Product aur quantity check karein');p.qty+=q;p.buy=cost||p.buy;db.purchases.push({date:new Date().toISOString(),name:p.name,qty:q,cost,total:q*cost,supplier:supplier.value});save();alert('Purchase save ho gayi aur stock barh gaya');renderProducts();renderHistory()}
+function receivePayment(){let name=payCustomer.value.trim(),phone=payPhone.value.trim(),amount=+payAmount.value;if(!name||amount<=0)return alert('Customer aur amount likhein');let c=db.customers.find(x=>(phone&&x.phone===phone)||x.name.toLowerCase()===name.toLowerCase());if(!c){c={name,phone,balance:0};db.customers.push(c)}c.balance=Math.max(0,c.balance-amount);db.payments.push({date:new Date().toISOString(),name,phone,amount});save();alert('Payment save ho gayi');renderCustomers()}
+function renderCustomers(){customerRows.innerHTML=db.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone||'-')}</td><td>${money(c.balance)}</td></tr>`).join('')||'<tr><td colspan="3">Abhi customer record nahi.</td></tr>'}
+function renderHistory(){let a=[...db.sales.map(x=>({date:x.date,type:'Sale',details:x.customer,amount:x.net})),...db.purchases.map(x=>({date:x.date,type:'Purchase',details:x.name+' x '+x.qty,amount:x.total})),...db.payments.map(x=>({date:x.date,type:'Payment',details:x.name,amount:x.amount}))].sort((x,y)=>new Date(y.date)-new Date(x.date));historyRows.innerHTML=a.map(x=>`<tr><td>${new Date(x.date).toLocaleDateString()}</td><td>${x.type}</td><td>${esc(x.details)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Koi record nahi.</td></tr>'}
+function renderHome(){let today=new Date().toDateString(),sales=db.sales.filter(x=>new Date(x.date).toDateString()===today).reduce((s,x)=>s+x.net,0);sProducts.textContent=db.products.length;sToday.textContent=money(sales);sDue.textContent=money(db.customers.reduce((s,c)=>s+c.balance,0));sLow.textContent=db.products.filter(p=>p.qty<=p.min).length}
+function saveSettings(){db.settings={phone:shopPhone.value,address:shopAddress.value,note:billNote.value};save();alert('Shop details save ho gayi')}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tashfeen-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.products||!d.sales)throw 0;db=d;save();alert('Backup restore ho gaya');location.reload()}catch(_){alert('Backup file sahi nahi')}};r.readAsText(f)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderHome();fillSelects();
+</script>
+</body>
+</html>
