@@ -1,9 +1,8 @@
-
 {
   "name": "Tashfeen Electric & Electronics Store",
   "short_name": "Tashfeen Store",
   "description": "Tashfeen Electric Store Manager",
-  "start_url": "./app.html",
+  "start_url": "./App.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f8",
