@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tashfeen Electric & Electronics Store Login</title>
+<title>Tashfeen Electric & Electronics Store</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eaf3fb,#fff8df);color:#243746;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -13,7 +13,7 @@ h2{text-align:center;color:#12304a;margin:12px 0}
 p{text-align:center;color:#64748b}
 .banner{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}
 label{display:block;font-weight:bold;margin:15px 0 6px}
-input,select{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
+input{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
 button{width:100%;padding:13px;border:0;border-radius:8px;background:#12304a;color:white;font-size:16px;margin-top:16px;cursor:pointer}
 .secondary{background:#526779}
 .hidden{display:none!important}
@@ -27,276 +27,208 @@ iframe{width:100%;height:calc(100% - 54px);border:0;background:white}
 </head>
 <body>
 
-<div class="card" id="setup" style="display:none">
-<img class="banner" src="./tashfeen-electric-header.png" alt="Tashfeen Electric Store">
-<h2>Tashfeen Electric & Electronics Store</h2>
-<p>Create Admin and Staff passwords</p>
-
-<label>Admin Password</label>
-<input id="adminNew" type="password" placeholder="Create admin password">
-<label>Confirm Admin Password</label>
-<input id="adminConfirm" type="password" placeholder="Confirm admin password">
-<label>Staff Password</label>
-<input id="staffNew" type="password" placeholder="Create staff password">
-<label>Confirm Staff Password</label>
-<input id="staffConfirm" type="password" placeholder="Confirm staff password">
-<button onclick="createAccounts()">Save Passwords</button>
-<div class="msg" id="setupMsg"></div>
-</div>
-
-<div class="card" id="login" style="display:none">
+<div class="card" id="login">
 <img class="banner" src="./tashfeen-electric-header.png" alt="Tashfeen Electric Store">
 <h2>Tashfeen Electric & Electronics Store</h2>
 <p>Admin / Staff Login</p>
 
-<label>Select Account</label>
-<select id="role">
-<option value="admin">Admin</option>
-<option value="staff">Staff</option>
-</select>
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter your email">
+
 <label>Password</label>
-<input id="password" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')loginNow()">
-<button onclick="loginNow()">Login</button>
+<input id="password" type="password" placeholder="Enter your password"
+onkeydown="if(event.key==='Enter')loginNow()">
+
+<button id="loginBtn" onclick="loginNow()">Login</button>
+<button class="secondary" onclick="forgotPassword()">Forgot Password?</button>
 <div class="msg" id="loginMsg"></div>
-<p class="small">Staff can change their own password. Admin can reset Staff password.</p>
+<p class="small">Authorized Admin and Staff only</p>
 </div>
 
 <div id="workspace" class="hidden">
 <div class="top">
 <strong id="welcome">Tashfeen Electric</strong>
-<div>
-<button class="secondary" onclick="passwordPanel()">Password</button>
 <button onclick="logout()">Logout</button>
-</div>
 </div>
 <iframe id="appFrame" title="Tashfeen Electric Store"></iframe>
 </div>
 
-<div class="card hidden" id="passwordBox" style="position:fixed;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 36px);max-width:430px">
-<h2>Password Settings</h2>
-<div id="ownPassword">
-<label>Current Password</label>
-<input id="currentPass" type="password">
-<label>New Password</label>
-<input id="newPass" type="password">
-<label>Confirm New Password</label>
-<input id="confirmPass" type="password">
-<button onclick="changeOwnPassword()">Change My Password</button>
-</div>
-<div id="staffReset" class="hidden">
-<hr>
-<h3>Reset Staff Password</h3>
-<label>Admin Password</label>
-<input id="adminVerify" type="password">
-<label>New Staff Password</label>
-<input id="staffResetNew" type="password">
-<label>Confirm Staff Password</label>
-<input id="staffResetConfirm" type="password">
-<button onclick="resetStaff()">Reset Staff Password</button>
-</div>
-<button class="secondary" onclick="closePassword()">Close</button>
-<div class="msg" id="passMsg"></div>
-</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-const KEY="tashfeenLoginV1";
-let activeRole="";
+const firebaseConfig = {
+  apiKey: "AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",
+  authDomain: "tashfeen-electric-store-2026.firebaseapp.com",
+  projectId: "tashfeen-electric-store-2026",
+  storageBucket: "tashfeen-electric-store-2026.firebasestorage.app",
+  messagingSenderId: "139412477430",
+  appId: "1:139412477430:web:5ea5506a97337aed69a3d7"
+};
 
-function getAccounts(){
- try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}
-}
+firebase.initializeApp(firebaseConfig);
 
-async function hashPassword(p){
- const data=new TextEncoder().encode(p);
- const hash=await crypto.subtle.digest("SHA-256",data);
- return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
-}
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-function showScreen(){
- const data=getAccounts();
- document.getElementById("setup").style.display=data?"none":"block";
- document.getElementById("login").style.display=data?"block":"none";
-}
+let activeRole = "";
 
-async function createAccounts(){
- const a=document.getElementById("adminNew").value;
- const ac=document.getElementById("adminConfirm").value;
- const s=document.getElementById("staffNew").value;
- const sc=document.getElementById("staffConfirm").value;
- const msg=document.getElementById("setupMsg");
-
- if(a.length<6||s.length<6){
-  msg.textContent="Passwords must be at least 6 characters.";
-  return;
- }
- if(a!==ac||s!==sc){
-  msg.textContent="Passwords do not match.";
-  return;
- }
-
- const ah=await hashPassword(a);
- const sh=await hashPassword(s);
-
- if(ah===sh){
-  msg.textContent="Admin and Staff passwords must be different.";
-  return;
- }
-
- localStorage.setItem(KEY,JSON.stringify({admin:ah,staff:sh}));
- msg.style.color="green";
- msg.textContent="Passwords saved. Please login.";
- showScreen();
+function message(text, success=false){
+  const el=document.getElementById("loginMsg");
+  el.style.color=success?"green":"#b42318";
+  el.textContent=text;
 }
 
 async function loginNow(){
- const role=document.getElementById("role").value;
- const p=document.getElementById("password").value;
- const data=getAccounts();
- const msg=document.getElementById("loginMsg");
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const btn=document.getElementById("loginBtn");
 
- if(!data){showScreen();return}
+  if(!email || !password){
+    message("Email aur password dono likhein.");
+    return;
+  }
 
- const h=await hashPassword(p);
+  btn.disabled=true;
+  btn.textContent="Please wait...";
+  message("");
 
- if(h!==data[role]){
-  msg.textContent="Incorrect password.";
-  return;
- }
+  try{
+    const result=await auth.signInWithEmailAndPassword(email,password);
+    const user=result.user;
 
- activeRole=role;
- document.getElementById("login").style.display="none";
- document.getElementById("setup").style.display="none";
- document.getElementById("workspace").classList.remove("hidden");
- document.getElementById("welcome").textContent=
- role==="admin"?"Tashfeen Electric - Admin":"Tashfeen Electric - Staff";
+    const userDoc=await db.collection("Users").doc(user.uid).get();
 
- const frame=document.getElementById("appFrame");
- frame.onload=()=>{
-  if(activeRole==="staff")restrictStaff();
- };
- frame.src="./app.html?v=3";
- document.getElementById("password").value="";
+    if(!userDoc.exists){
+      await auth.signOut();
+      message("User record nahi mila. Admin se rabta karein.");
+      return;
+    }
+
+    const userData=userDoc.data();
+
+    if(userData.active!==true){
+      await auth.signOut();
+      message("Aapka account inactive hai.");
+      return;
+    }
+
+    if(userData.role!=="admin" && userData.role!=="staff"){
+      await auth.signOut();
+      message("Account role ghalat hai.");
+      return;
+    }
+
+    activeRole=userData.role;
+    openWorkspace();
+
+  }catch(error){
+    console.error(error);
+    if(error.code==="auth/invalid-credential" ||
+       error.code==="auth/wrong-password" ||
+       error.code==="auth/user-not-found"){
+      message("Email ya password ghalat hai.");
+    }else if(error.code==="permission-denied"){
+      message("Firebase permission error. Firestore Rules check karein.");
+    }else{
+      message("Login nahi hua: "+error.message);
+    }
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Login";
+  }
+}
+
+function openWorkspace(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("workspace").classList.remove("hidden");
+
+  document.getElementById("welcome").textContent =
+    activeRole==="admin"
+    ? "Tashfeen Electric - Admin"
+    : "Tashfeen Electric - Staff";
+
+  const frame=document.getElementById("appFrame");
+
+  frame.onload=()=>{
+    if(activeRole==="staff") restrictStaff();
+  };
+
+  frame.src="./app.html?v=4";
 }
 
 function restrictStaff(){
- try{
-  const w=document.getElementById("appFrame").contentWindow;
-  const d=w.document;
+  try{
+    const w=document.getElementById("appFrame").contentWindow;
+    const d=w.document;
 
-  d.querySelectorAll("nav button").forEach(b=>{
-   if(b.dataset.t!=="sales")b.style.display="none";
-  });
+    d.querySelectorAll("nav button").forEach(b=>{
+      if(b.dataset.t!=="sales") b.style.display="none";
+    });
 
-  const original=w.show;
-  if(typeof original==="function"){
-   w.show=function(tab){
-    if(tab!=="sales")return;
-    original(tab);
-   };
-   w.show("sales");
+    const original=w.show;
+    if(typeof original==="function"){
+      w.show=function(tab){
+        if(tab!=="sales") return;
+        original(tab);
+      };
+      w.show("sales");
+    }
+  }catch(e){
+    console.error("Staff screen restriction:",e);
   }
- }catch(e){}
 }
 
-function logout(){
- document.getElementById("appFrame").src="about:blank";
- document.getElementById("workspace").classList.add("hidden");
- document.getElementById("login").style.display="block";
- document.getElementById("loginMsg").textContent="";
- document.getElementById("password").value="";
- activeRole="";
+async function logout(){
+  try{
+    await auth.signOut();
+  }catch(e){
+    console.error(e);
+  }
+
+  document.getElementById("appFrame").src="about:blank";
+  document.getElementById("workspace").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value="";
+  message("Logout ho gaya.",true);
+  activeRole="";
 }
 
-function passwordPanel(){
- document.getElementById("passMsg").textContent="";
- document.getElementById("passMsg").style.color="#b42318";
- document.getElementById("ownPassword").classList.remove("hidden");
- document.getElementById("staffReset").classList.toggle("hidden",activeRole!=="admin");
- document.getElementById("passwordBox").classList.remove("hidden");
+async function forgotPassword(){
+  const email=document.getElementById("email").value.trim();
+
+  if(!email){
+    message("Pehle apna email address likhein.");
+    return;
+  }
+
+  try{
+    await auth.sendPasswordResetEmail(email);
+    message("Password reset email bhej di gayi hai. Apna inbox check karein.",true);
+  }catch(error){
+    message("Reset email nahi bheji ja saki: "+error.message);
+  }
 }
 
-function closePassword(){
- document.getElementById("passwordBox").classList.add("hidden");
- ["currentPass","newPass","confirmPass","adminVerify","staffResetNew","staffResetConfirm"].forEach(id=>{
-  document.getElementById(id).value="";
- });
-}
+auth.onAuthStateChanged(async user=>{
+  if(!user) return;
 
-async function changeOwnPassword(){
- const data=getAccounts();
- const msg=document.getElementById("passMsg");
- const current=document.getElementById("currentPass").value;
- const next=document.getElementById("newPass").value;
- const confirm=document.getElementById("confirmPass").value;
+  try{
+    const doc=await db.collection("Users").doc(user.uid).get();
 
- if(await hashPassword(current)!==data[activeRole]){
-  msg.textContent="Current password is incorrect.";
-  return;
- }
- if(next.length<6){
-  msg.textContent="New password must be at least 6 characters.";
-  return;
- }
- if(next!==confirm){
-  msg.textContent="New passwords do not match.";
-  return;
- }
+    if(!doc.exists || doc.data().active!==true ||
+       !["admin","staff"].includes(doc.data().role)){
+      await auth.signOut();
+      return;
+    }
 
- const h=await hashPassword(next);
-
- if(activeRole==="admin"&&h===data.staff){
-  msg.textContent="Choose a different password from Staff.";
-  return;
- }
- if(activeRole==="staff"&&h===data.admin){
-  msg.textContent="Choose a different password from Admin.";
-  return;
- }
-
- data[activeRole]=h;
- localStorage.setItem(KEY,JSON.stringify(data));
- msg.style.color="green";
- msg.textContent="Your password has been changed.";
-}
-
-async function resetStaff(){
- const data=getAccounts();
- const msg=document.getElementById("passMsg");
- const admin=document.getElementById("adminVerify").value;
- const next=document.getElementById("staffResetNew").value;
- const confirm=document.getElementById("staffResetConfirm").value;
-
- if(activeRole!=="admin"){
-  msg.textContent="Admin only.";
-  return;
- }
- if(await hashPassword(admin)!==data.admin){
-  msg.textContent="Admin password is incorrect.";
-  return;
- }
- if(next.length<6){
-  msg.textContent="Password must be at least 6 characters.";
-  return;
- }
- if(next!==confirm){
-  msg.textContent="Passwords do not match.";
-  return;
- }
-
- const h=await hashPassword(next);
-
- if(h===data.admin){
-  msg.textContent="Staff password must differ from Admin.";
-  return;
- }
-
- data.staff=h;
- localStorage.setItem(KEY,JSON.stringify(data));
- msg.style.color="green";
- msg.textContent="Staff password has been reset.";
-}
-
-showScreen();
+    activeRole=doc.data().role;
+    openWorkspace();
+  }catch(e){
+    console.error(e);
+  }
+});
 </script>
 </body>
 </html>
