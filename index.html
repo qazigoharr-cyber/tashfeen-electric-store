@@ -1,234 +1,147 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tashfeen Electric & Electronics Store</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tashfeen Electric Store</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eaf3fb,#fff8df);color:#243746;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.card{background:white;width:100%;max-width:430px;padding:22px;border-radius:16px;box-shadow:0 5px 25px #0002}
-h2{text-align:center;color:#12304a;margin:12px 0}
-p{text-align:center;color:#64748b}
-.banner{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}
-label{display:block;font-weight:bold;margin:15px 0 6px}
-input{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
-button{width:100%;padding:13px;border:0;border-radius:8px;background:#12304a;color:white;font-size:16px;margin-top:16px;cursor:pointer}
-.secondary{background:#526779}
+body{margin:0;background:#f1f5f8;color:#243746;font-family:Arial,sans-serif}
+header{background:#12304a;color:white;text-align:center;padding:17px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:9px;background:white;position:sticky;top:0;z-index:5}
+button{background:#176b87;color:white;border:0;border-radius:7px;padding:10px;cursor:pointer;font-weight:bold;margin:2px}
+nav button{flex:1;min-width:85px}
+.green{background:#16834b}.red{background:#c0392b}.gray{background:#596b79}.orange{background:#b87516}
+main{max-width:1000px;margin:auto;padding:12px}
+.panel{background:white;padding:14px;margin:12px 0;border-radius:10px}
+h3{color:#12304a;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #ccd6df;border-radius:7px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tablewrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:550px;font-size:13px}
+td,th{border:1px solid #ddd;padding:9px;text-align:center}
+th{background:#eaf1f5}
+.stat{background:#eaf4f8;padding:13px;border-radius:8px;text-align:center}
+.stat b{display:block;font-size:20px;margin-top:5px;color:#12304a}
 .hidden{display:none!important}
-.msg{text-align:center;margin-top:12px;color:#b42318}
-#workspace{position:fixed;inset:0;background:#eef3f7}
-.top{height:54px;background:#12304a;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
-.top button{width:auto;margin:0 0 0 5px;padding:8px 12px;font-size:14px}
-iframe{width:100%;height:calc(100% - 54px);border:0;background:white}
-.small{font-size:13px}
+footer{text-align:center;padding:20px}
+[dir=rtl] input,[dir=rtl] select{text-align:right}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+@media print{nav,.noprint,header{display:none!important}.panel{box-shadow:none}}
 </style>
 </head>
 <body>
-
-<div class="card" id="login">
-<img class="banner" src="./tashfeen-electric-header.png" alt="Tashfeen Electric Store">
-<h2>Tashfeen Electric & Electronics Store</h2>
-<p>Admin / Staff Login</p>
-
-<label>Email Address</label>
-<input id="email" type="email" placeholder="Enter your email">
-
-<label>Password</label>
-<input id="password" type="password" placeholder="Enter your password"
-onkeydown="if(event.key==='Enter')loginNow()">
-
-<button id="loginBtn" onclick="loginNow()">Login</button>
-<button class="secondary" onclick="forgotPassword()">Forgot Password?</button>
-<div class="msg" id="loginMsg"></div>
-<p class="small">Authorized Admin and Staff only</p>
-</div>
-
-<div id="workspace" class="hidden">
-<div class="top">
-<strong id="welcome">Tashfeen Electric</strong>
-<button onclick="logout()">Logout</button>
-</div>
-<iframe id="appFrame" title="Tashfeen Electric Store"></iframe>
-</div>
-
+<header><h2>Tashfeen Electric & Electronics Store</h2><small id="subtitle">Business Management System</small></header>
+<nav class="noprint">
+<button onclick="show('dashboard')" data-t="dashboard">Dashboard</button><button onclick="show('products')" data-t="products">Products</button><button onclick="show('sales')" data-t="sales">Sale / Bill</button><button onclick="show('purchase')" data-t="purchase">Purchase</button><button onclick="show('customers')" data-t="customers">Customers</button><button onclick="show('suppliers')" data-t="suppliers">Suppliers</button><button onclick="show('warranties')" data-t="warranties">Warranty</button><button onclick="show('records')" data-t="records">Records</button><button onclick="show('accounts')" data-t="accounts">Income & Expense</button><button onclick="show('settings')" data-t="settings">Settings</button><button onclick="toggleLang()" id="langButton">اردو</button>
+</nav>
+<main>
+<section id="dashboard"><div class="panel"><h3 data-t="dashboard">Dashboard</h3><div class="grid">
+<div class="stat"><span data-t="totalProducts">Total Products</span><b id="dProducts">0</b></div><div class="stat"><span data-t="stockQty">Stock Quantity</span><b id="dStock">0</b></div><div class="stat"><span data-t="purchaseValue">Purchase Value</span><b id="dPurchase">0</b></div><div class="stat"><span data-t="stockSaleValue">Stock Sale Value</span><b id="dSaleValue">0</b></div><div class="stat"><span data-t="totalSales">Total Sales</span><b id="dSales">0</b></div><div class="stat"><span data-t="customerDue">Customer Due</span><b id="dDue">0</b></div><div class="stat"><span data-t="supplierDue">Supplier Due</span><b id="dSupplierDue">0</b></div><div class="stat"><span data-t="activeWarranty">Active Warranties</span><b id="dWarranty">0</b></div><div class="stat"><span data-t="lowStock">Low Stock Items</span><b id="dLow">0</b></div>
+</div></div><div class="panel"><h3 data-t="lowStockAlert">Low Stock Alert</h3><div id="lowList"></div></div></section>
+<section id="products" class="hidden"><div class="panel"><h3 data-t="addProduct">Add / Update Product</h3><input id="pId" type="hidden"><div class="grid">
+<div><label data-t="itemName">Item Name</label><input id="pName"></div><div><label data-t="model">Company / Model</label><input id="pModel"></div><div><label data-t="buy">Purchase Price</label><input id="pBuy" type="number" min="0"></div><div><label data-t="sell">Sale Price</label><input id="pSell" type="number" min="0"></div><div><label data-t="qty">Quantity</label><input id="pQty" type="number" min="0"></div><div><label data-t="minimum">Low Stock Alert</label><input id="pMin" type="number" value="2"></div><div><label data-t="warranty">Warranty Period</label><select id="pWarranty"><option value="0" data-t="none">No Warranty</option><option value="6" data-t="six">6 Months</option><option value="12" data-t="year">1 Year</option><option value="24" data-t="two">2 Years</option><option value="36" data-t="three">3 Years</option><option value="custom" data-t="custom">Custom Days</option></select></div><div><label data-t="customDays">Custom Warranty Days</label><input id="pCustom" type="number"></div>
+</div><div class="actions"><button class="green" onclick="saveProduct()" data-t="save">Save Product</button><button class="gray" onclick="clearProduct()" data-t="clear">Clear</button></div></div>
+<div class="panel"><h3 data-t="allProducts">All Products</h3><input id="productSearch" oninput="renderProducts()" data-ph="searchProduct" placeholder="Search Product"><div class="tablewrap"><table><thead><tr><th data-t="itemName">Name</th><th data-t="model">Model</th><th data-t="buy">Buy</th><th data-t="sell">Sale</th><th data-t="qty">Stock</th><th data-t="warranty">Warranty</th><th data-t="action">Action</th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
+<section id="sales" class="hidden"><div class="panel"><h3 data-t="newSale">New Sale / Bill</h3><div class="grid">
+<div><label data-t="customer">Customer Name</label><input id="sCustomer"></div><div><label data-t="phone">Mobile Number</label><input id="sPhone"></div><div><label data-t="selectProduct">Select Product</label><select id="sProduct"></select></div><div><label data-t="qty">Quantity</label><input id="sQty" type="number" value="1" min="1"></div>
+</div><div class="actions"><button onclick="addCart()" data-t="addBill">Add to Bill</button></div><div class="tablewrap"><table><thead><tr><th data-t="itemName">Item</th><th data-t="qty">Qty</th><th data-t="sell">Price</th><th data-t="total">Total</th><th data-t="action">Action</th></tr></thead><tbody id="cartRows"></tbody></table></div>
+<div class="grid"><div><label data-t="discount">Discount</label><input id="sDiscount" type="number" value="0" oninput="renderCart()"></div><div><label data-t="received">Received</label><input id="sReceived" type="number" value="0"></div><div><label data-t="method">Payment Method</label><select id="sMethod"><option value="Cash" data-t="cash">Cash</option><option value="Bank" data-t="bank">Bank</option><option value="Online" data-t="online">Online</option><option value="Credit" data-t="credit">Credit</option></select></div></div><h3 id="cartTotal">Total: 0</h3><div class="actions"><button class="green" onclick="completeSale()" data-t="complete">Complete Sale & Save</button><button class="gray" onclick="clearCart()" data-t="clearBill">Clear Bill</button></div></div></section>
+<section id="purchase" class="hidden"><div class="panel"><h3 data-t="purchaseStock">Purchase Stock</h3><div class="grid">
+<div><label data-t="selectProduct">Select Product</label><select id="buyProduct"></select></div><div><label data-t="qty">Quantity</label><input id="buyQty" type="number" min="1"></div><div><label data-t="buy">Purchase Rate</label><input id="buyPrice" type="number" min="0"></div><div><label data-t="supplier">Supplier</label><input id="supplier"></div><div><label data-t="phone">Supplier Mobile</label><input id="supplierPhone" type="tel"></div><div><label data-t="paidNow">Payment Paid Now</label><input id="buyPaid" type="number" min="0" value="0"></div></div><div class="actions"><button class="green" onclick="addPurchase()" data-t="savePurchase">Save Purchase</button></div><p data-t="purchaseHelp">Enter the amount paid now. Remaining amount will be added to supplier due.</p></div></section>
+<section id="customers" class="hidden"><div class="panel"><h3 data-t="khata">Customer Account / Payment</h3><div class="grid"><div><label data-t="customer">Customer Name</label><input id="cName"></div><div><label data-t="phone">Mobile</label><input id="cPhone"></div><div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button></div><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
+<section id="suppliers" class="hidden"><div class="panel"><h3 data-t="supplierPayment">Supplier Payment</h3><div class="grid"><div><label data-t="supplier">Supplier Name</label><input id="spName"></div><div><label data-t="phone">Mobile</label><input id="spPhone"></div><div><label data-t="amount">Payment Amount</label><input id="spAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addSupplierPayment()" data-t="savePayment">Save Payment</button></div></div><div class="panel"><h3 data-t="supplierAccounts">Supplier Accounts / Remaining Due</h3><div class="tablewrap"><table><thead><tr><th data-t="supplier">Supplier</th><th data-t="phone">Phone</th><th data-t="purchased">Total Purchase</th><th data-t="paid">Total Paid</th><th data-t="due">Remaining Due</th><th data-t="action">Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div><div class="panel"><h3 data-t="supplierHistory">Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="supplier">Supplier</th><th data-t="amount">Amount</th></tr></thead><tbody id="supplierPaymentRows"></tbody></table></div></div></section>
+<section id="warranties" class="hidden"><div class="panel"><h3 data-t="warrantyManagement">Warranty Management</h3><input id="wSearch" oninput="renderWarranties()" data-ph="searchWarranty" placeholder="Search warranty"><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="itemName">Product</th><th data-t="serial">Serial</th><th data-t="start">Start Date</th><th data-t="expiry">Expiry</th><th data-t="status">Status</th><th data-t="card">Card</th></tr></thead><tbody id="warrantyRows"></tbody></table></div></div></section>
+<section id="accounts" class="hidden">
+<div class="panel"><h3 data-t="addEntry">Add Income / Expense</h3><div class="grid">
+<div><label data-t="entryDate">Date</label><input id="entryDate" type="date"></div>
+<div><label data-t="entryType">Type</label><select id="entryType" onchange="updateEntryCategories()"><option value="expense" data-t="expense">Expense</option><option value="income" data-t="otherIncome">Other Income</option></select></div>
+<div><label data-t="entryCategory">Category</label><select id="entryCategory"></select></div>
+<div><label data-t="amount">Amount</label><input id="entryAmount" type="number" min="0.01" step="0.01"></div>
+<div><label data-t="entryNote">Details / Note</label><input id="entryNote"></div>
+</div><div class="actions"><button class="green" onclick="addEntry()" data-t="saveEntry">Save Entry</button></div></div>
+<div class="panel"><h3 data-t="reports">Daily / Monthly / Yearly Report</h3><div class="grid">
+<div><label data-t="reportPeriod">Report Period</label><select id="reportPeriod" onchange="renderAccounts()"><option value="day" data-t="daily">Daily</option><option value="month" data-t="monthly">Monthly</option><option value="year" data-t="yearly">Yearly</option></select></div>
+<div><label data-t="selectDate">Select Date</label><input id="reportDate" type="date" onchange="renderAccounts()"></div>
+</div><div id="reportSummary" class="grid" style="margin-top:12px"></div><div class="actions"><button onclick="printAccountsReport()" data-t="printReport">Print Report</button></div></div>
+<div class="panel"><h3 data-t="entryHistory">Income / Expense History</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="entryType">Type</th><th data-t="entryCategory">Category</th><th data-t="amount">Amount</th><th data-t="entryNote">Details</th></tr></thead><tbody id="entryRows"></tbody></table></div></div>
+</section>
+<section id="records" class="hidden"><div class="panel"><h3 data-t="salesRecords">Sales Records</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="bill">Bill</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="received">Received</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="recordRows"></tbody></table></div></div><div class="panel"><h3 data-t="purchaseRecords">Purchase Records</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="itemName">Product</th><th data-t="qty">Qty</th><th data-t="buy">Rate</th><th data-t="total">Total</th><th data-t="supplier">Supplier</th><th data-t="paid">Paid</th><th data-t="due">Due</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div></section>
+<section id="settings" class="hidden"><div class="panel"><h3 data-t="shopSettings">Shop Settings</h3><div class="grid">
+<div><label data-t="shopName">Shop Name</label><input id="shopName"></div><div><label data-t="address">Address</label><input id="shopAddress"></div><div><label data-t="phone1">Phone 1</label><input id="shopPhone1"></div><div><label data-t="phone2">Phone 2</label><input id="shopPhone2"></div><div><label data-t="phone3">Phone 3</label><input id="shopPhone3"></div><div><label data-t="phone4">Phone 4</label><input id="shopPhone4"></div><div><label data-t="email">Email</label><input id="shopEmail"></div><div><label data-t="note">Footer Note</label><input id="shopNote"></div></div><div class="actions"><button class="green" onclick="saveSettings()" data-t="saveSettings">Save Settings</button></div></div>
+<div class="panel"><h3 data-t="backup">Backup & Restore</h3><div class="actions"><button onclick="backup()" data-t="download">Download Backup</button><button onclick="document.getElementById('restoreFile').click()" data-t="restore">Restore Backup</button><input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)"><button class="gray" onclick="window.print()" data-t="print">Print</button></div></div>
+<div class="panel" id="cloudPanel"><h3>Secure Cloud Backup (Admin)</h3><p id="cloudStatus">Cloud backup checks your signed-in Admin account. Local backup remains available.</p><div class="actions"><button class="green" id="cloudUpload" onclick="cloudBackup()">Upload Backup to Cloud</button><button id="cloudRestore" onclick="cloudRestoreData()">Restore from Cloud</button></div><small>Manual backup/restore only. This is not automatic live sync. Cloud restore replaces local app data.</small></div>
+</section>
+</main><footer>Tashfeen Electric & Electronics Store</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",
-  authDomain: "tashfeen-electric-store-2026.firebaseapp.com",
-  projectId: "tashfeen-electric-store-2026",
-  storageBucket: "tashfeen-electric-store-2026.firebasestorage.app",
-  messagingSenderId: "139412477430",
-  appId: "1:139412477430:web:5ea5506a97337aed69a3d7"
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let activeRole = "";
-
-function message(text, success=false){
-  const el=document.getElementById("loginMsg");
-  el.style.color=success?"green":"#b42318";
-  el.textContent=text;
-}
-
-async function loginNow(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const btn=document.getElementById("loginBtn");
-
-  if(!email || !password){
-    message("Email aur password dono likhein.");
-    return;
-  }
-
-  btn.disabled=true;
-  btn.textContent="Please wait...";
-  message("");
-
-  try{
-    const result=await auth.signInWithEmailAndPassword(email,password);
-    const user=result.user;
-
-    const userDoc=await db.collection("Users").doc(user.uid).get();
-
-    if(!userDoc.exists){
-      await auth.signOut();
-      message("User record nahi mila. Admin se rabta karein.");
-      return;
-    }
-
-    const userData=userDoc.data();
-
-    if(userData.active!==true){
-      await auth.signOut();
-      message("Aapka account inactive hai.");
-      return;
-    }
-
-    if(userData.role!=="admin" && userData.role!=="staff"){
-      await auth.signOut();
-      message("Account role ghalat hai.");
-      return;
-    }
-
-    activeRole=userData.role;
-    openWorkspace();
-
-  }catch(error){
-    console.error(error);
-    if(error.code==="auth/invalid-credential" ||
-       error.code==="auth/wrong-password" ||
-       error.code==="auth/user-not-found"){
-      message("Email ya password ghalat hai.");
-    }else if(error.code==="permission-denied"){
-      message("Firebase permission error. Firestore Rules check karein.");
-    }else{
-      message("Login nahi hua: "+error.message);
-    }
-  }finally{
-    btn.disabled=false;
-    btn.textContent="Login";
-  }
-}
-
-function openWorkspace(){
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("workspace").classList.remove("hidden");
-
-  document.getElementById("welcome").textContent =
-    activeRole==="admin"
-    ? "Tashfeen Electric - Admin"
-    : "Tashfeen Electric - Staff";
-
-  const frame=document.getElementById("appFrame");
-
-  frame.onload=()=>{
-    if(activeRole==="staff") restrictStaff();
-  };
-
-  frame.src="./app.html?v=4";
-}
-
-function restrictStaff(){
-  try{
-    const w=document.getElementById("appFrame").contentWindow;
-    const d=w.document;
-
-    d.querySelectorAll("nav button").forEach(b=>{
-      if(b.dataset.t!=="sales") b.style.display="none";
-    });
-
-    const original=w.show;
-    if(typeof original==="function"){
-      w.show=function(tab){
-        if(tab!=="sales") return;
-        original(tab);
-      };
-      w.show("sales");
-    }
-  }catch(e){
-    console.error("Staff screen restriction:",e);
-  }
-}
-
-async function logout(){
-  try{
-    await auth.signOut();
-  }catch(e){
-    console.error(e);
-  }
-
-  document.getElementById("appFrame").src="about:blank";
-  document.getElementById("workspace").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("password").value="";
-  message("Logout ho gaya.",true);
-  activeRole="";
-}
-
-async function forgotPassword(){
-  const email=document.getElementById("email").value.trim();
-
-  if(!email){
-    message("Pehle apna email address likhein.");
-    return;
-  }
-
-  try{
-    await auth.sendPasswordResetEmail(email);
-    message("Password reset email bhej di gayi hai. Apna inbox check karein.",true);
-  }catch(error){
-    message("Reset email nahi bheji ja saki: "+error.message);
-  }
-}
-
-auth.onAuthStateChanged(async user=>{
-  if(!user) return;
-
-  try{
-    const doc=await db.collection("Users").doc(user.uid).get();
-
-    if(!doc.exists || doc.data().active!==true ||
-       !["admin","staff"].includes(doc.data().role)){
-      await auth.signOut();
-      return;
-    }
-
-    activeRole=doc.data().role;
-    openWorkspace();
-  }catch(e){
-    console.error(e);
-  }
-});
+const KEY="tashfeenBusinessV1";
+const T={
+en:{dashboard:"Dashboard",products:"Products",sales:"Sale / Bill",purchase:"Purchase",customers:"Customers",suppliers:"Suppliers",warranties:"Warranty",records:"Records",settings:"Settings",totalProducts:"Total Products",stockQty:"Stock Quantity",purchaseValue:"Purchase Value",stockSaleValue:"Stock Sale Value",totalSales:"Total Sales",customerDue:"Customer Due",supplierDue:"Supplier Due",activeWarranty:"Active Warranties",lowStock:"Low Stock Items",lowStockAlert:"Low Stock Alert",addProduct:"Add / Update Product",itemName:"Item Name",model:"Company / Model",buy:"Purchase Price",sell:"Sale Price",qty:"Quantity",minimum:"Low Stock Alert",warranty:"Warranty Period",none:"No Warranty",six:"6 Months",year:"1 Year",two:"2 Years",three:"3 Years",custom:"Custom Days",customDays:"Custom Warranty Days",save:"Save Product",clear:"Clear",allProducts:"All Products",action:"Action",searchProduct:"Search product...",newSale:"New Sale / Bill",customer:"Customer Name",phone:"Mobile Number",selectProduct:"Select Product",addBill:"Add to Bill",total:"Total",discount:"Discount",received:"Received Amount",method:"Payment Method",cash:"Cash",bank:"Bank",online:"Online",credit:"Credit",complete:"Complete Sale & Save",clearBill:"Clear Bill",purchaseStock:"Purchase Stock",supplier:"Supplier Name",savePurchase:"Save Purchase",khata:"Customer Account / Payment",amount:"Amount",savePayment:"Save Payment",due:"Due",paidNow:"Payment Paid Now",purchaseHelp:"Enter the amount paid now. Remaining amount will be added to supplier due.",supplierPayment:"Supplier Payment",supplierAccounts:"Supplier Accounts / Remaining Due",purchased:"Total Purchase",paid:"Total Paid",supplierHistory:"Supplier Payment History",warrantyManagement:"Warranty Management",searchWarranty:"Search customer or product...",serial:"Serial Number",start:"Start Date",expiry:"Expiry Date",status:"Status",card:"Print Card",active:"Active",expired:"Expired",salesRecords:"Sales Records",purchaseRecords:"Purchase Records",date:"Date",bill:"Bill",shopSettings:"Shop Settings",shopName:"Shop Name",address:"Address",phone1:"Contact Number 1",phone2:"Contact Number 2",phone3:"Contact Number 3",phone4:"Contact Number 4",email:"Email",note:"Bill Footer Note",saveSettings:"Save Settings",backup:"Backup & Restore",download:"Download Backup",restore:"Restore Backup",print:"Print",printAccount:"Print Account",whatsapp:"WhatsApp",sms:"SMS",purchases:"Purchases",payments:"Payments",remaining:"Remaining Due",noPhone:"Mobile number not available. Please add mobile number first.",accounts:"Income & Expense",addEntry:"Add Income / Expense",entryDate:"Date",entryType:"Type",expense:"Expense",otherIncome:"Other Income",entryCategory:"Category",entryNote:"Details / Note",saveEntry:"Save Entry",reports:"Daily / Monthly / Yearly Report",reportPeriod:"Report Period",daily:"Daily",monthly:"Monthly",yearly:"Yearly",selectDate:"Select Date",printReport:"Print Report",entryHistory:"Income / Expense History",rent:"Rent",electricity:"Electricity",labour:"Labour",transport:"Transport",repair:"Repair",otherExpense:"Other Expense",otherIncomeCategory:"Other Income",salesRevenue:"Sales Revenue",cashAtSale:"Received at Sale",creditSales:"Credit Sales",oldDueRecovery:"Old Due Recovery",purchasesTotal:"Purchases",supplierPaymentsTotal:"Supplier Payments",totalExpenses:"Expenses",costOfGoods:"Cost of Goods Sold",grossProfit:"Gross Profit",netProfit:"Net Profit",cashIn:"Cash Collected"},
+ur:{dashboard:"ڈیش بورڈ",products:"سامان",sales:"فروخت / بل",purchase:"خریداری",customers:"گاہک",suppliers:"سپلائر",warranties:"وارنٹی",records:"ریکارڈ",settings:"ترتیبات",totalProducts:"کل اشیاء",stockQty:"کل اسٹاک",purchaseValue:"خریداری کی مالیت",stockSaleValue:"اسٹاک کی فروخت مالیت",totalSales:"کل فروخت",customerDue:"گاہکوں کا بقایا",supplierDue:"سپلائر کا بقایا",activeWarranty:"جاری وارنٹیاں",lowStock:"کم اسٹاک والی اشیاء",lowStockAlert:"کم اسٹاک کی اطلاع",addProduct:"نیا سامان شامل کریں / تبدیل کریں",itemName:"سامان کا نام",model:"کمپنی / ماڈل",buy:"خرید قیمت",sell:"فروخت قیمت",qty:"تعداد",minimum:"کم اسٹاک کی حد",warranty:"وارنٹی کی مدت",none:"وارنٹی نہیں",six:"6 ماہ",year:"1 سال",two:"2 سال",three:"3 سال",custom:"اپنی مدت",customDays:"وارنٹی کے دن",save:"سامان محفوظ کریں",clear:"صاف کریں",allProducts:"تمام سامان",action:"عمل",searchProduct:"سامان تلاش کریں...",newSale:"نئی فروخت / بل",customer:"گاہک کا نام",phone:"موبائل نمبر",selectProduct:"سامان منتخب کریں",addBill:"بل میں شامل کریں",total:"کل رقم",discount:"رعایت",received:"وصول شدہ رقم",method:"ادائیگی کا طریقہ",cash:"نقد",bank:"بینک",online:"آن لائن",credit:"ادھار",complete:"فروخت مکمل اور محفوظ کریں",clearBill:"بل صاف کریں",purchaseStock:"اسٹاک خریداری",supplier:"سپلائر کا نام",savePurchase:"خریداری محفوظ کریں",khata:"گاہک کا کھاتہ / ادائیگی",amount:"رقم",savePayment:"ادائیگی محفوظ کریں",due:"بقایا",paidNow:"ابھی ادا کی گئی رقم",purchaseHelp:"ابھی ادا کی گئی رقم لکھیں۔ باقی رقم سپلائر کے کھاتے میں شامل ہوگی۔",supplierPayment:"سپلائر کو ادائیگی",supplierAccounts:"سپلائر کا کھاتہ / باقی رقم",purchased:"کل خریداری",paid:"کل ادا شدہ",supplierHistory:"سپلائر ادائیگی کا ریکارڈ",warrantyManagement:"وارنٹی کا انتظام",searchWarranty:"گاہک یا سامان تلاش کریں...",serial:"سیریل نمبر",start:"شروع ہونے کی تاریخ",expiry:"ختم ہونے کی تاریخ",status:"حیثیت",card:"کارڈ پرنٹ",active:"جاری",expired:"ختم",salesRecords:"فروخت کا ریکارڈ",purchaseRecords:"خریداری کا ریکارڈ",date:"تاریخ",bill:"بل",shopSettings:"دکان کی ترتیبات",shopName:"دکان کا نام",address:"پتہ",phone1:"فون نمبر 1",phone2:"فون نمبر 2",phone3:"فون نمبر 3",phone4:"فون نمبر 4",email:"ای میل",note:"بل کے نیچے نوٹ",saveSettings:"ترتیبات محفوظ کریں",backup:"بیک اپ اور بحالی",download:"بیک اپ ڈاؤن لوڈ",restore:"بیک اپ بحال کریں",print:"پرنٹ",printAccount:"کھاتہ پرنٹ",whatsapp:"واٹس ایپ",sms:"ایس ایم ایس",purchases:"خریداری",payments:"ادائیگیاں",remaining:"باقی رقم",noPhone:"موبائل نمبر موجود نہیں۔ پہلے موبائل نمبر شامل کریں۔",accounts:"آمدنی اور اخراجات",addEntry:"آمدنی / خرچ شامل کریں",entryDate:"تاریخ",entryType:"قسم",expense:"خرچ",otherIncome:"دیگر آمدنی",entryCategory:"مد",entryNote:"تفصیل / نوٹ",saveEntry:"محفوظ کریں",reports:"روزانہ / ماہانہ / سالانہ رپورٹ",reportPeriod:"رپورٹ کی مدت",daily:"روزانہ",monthly:"ماہانہ",yearly:"سالانہ",selectDate:"تاریخ منتخب کریں",printReport:"رپورٹ پرنٹ کریں",entryHistory:"آمدنی / خرچ کا ریکارڈ",rent:"دکان کا کرایہ",electricity:"بجلی",labour:"مزدوری",transport:"ٹرانسپورٹ",repair:"مرمت",otherExpense:"دیگر خرچ",otherIncomeCategory:"دیگر آمدنی",salesRevenue:"کل فروخت",cashAtSale:"فروخت پر وصول رقم",creditSales:"ادھار فروخت",oldDueRecovery:"پرانے ادھار کی وصولی",purchasesTotal:"کل خریداری",supplierPaymentsTotal:"سپلائر کو ادائیگی",totalExpenses:"کل اخراجات",costOfGoods:"فروخت شدہ مال کی لاگت",grossProfit:"مجموعی منافع",netProfit:"خالص منافع",cashIn:"کل وصولی"}};
+let lang="en",db={products:[],sales:[],purchases:[],customers:[],payments:[],warranties:[],supplierPayments:[],settings:{}},cart=[];
+function tr(k){return T[lang][k]||T.en[k]||k}function msg(en,ur){return lang==="ur"?ur:en}function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function val(id){return document.getElementById(id).value.trim()}function num(id){return Number(val(id))||0}function set(id,v){document.getElementById(id).value=v??""}function money(n){return Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2})}function today(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}function cleanName(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ")}function cleanPhone(s){return String(s||"").replace(/\D/g,"")}function customerKey(name,phone){return cleanPhone(phone)?"p:"+cleanPhone(phone):"n:"+cleanName(name)}function supplierKey(name){return cleanName(name)}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));dashboard()}function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){};["supplierPayments","payments","warranties","purchases","customers","products","sales","entries"].forEach(k=>db[k]=db[k]||[]);db.settings=db.settings||{}}
+function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");refresh()}
+function toggleLang(){lang=lang==="en"?"ur":"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ur"?"rtl":"ltr";document.getElementById("langButton").textContent=lang==="ur"?"English":"اردو";document.querySelectorAll("[data-t]").forEach(el=>{let k=el.dataset.t;if(el.tagName==="OPTION"||el.children.length===0)el.textContent=tr(k)});document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=tr(el.dataset.ph));refresh()}
+function getCustomerBalances(){let map={};db.sales.forEach(s=>{let k=customerKey(s.customer,s.phone);if(!map[k])map[k]={name:s.customer,phone:s.phone||"",due:0};map[k].due+=Math.max(0,Number(s.due)||0)});db.payments.forEach(p=>{let k=customerKey(p.name,p.phone);if(!map[k])map[k]={name:p.name,phone:p.phone||"",due:0};map[k].due-=Number(p.amount)||0});db.customers.forEach(c=>{let k=customerKey(c.name,c.phone);if(!map[k])map[k]={name:c.name,phone:c.phone||"",due:Number(c.due)||0}});Object.values(map).forEach(c=>c.due=Math.max(0,c.due));return Object.values(map)}
+function getSupplierBalances(){let map={};db.purchases.forEach(p=>{let k=supplierKey(p.supplier);if(!k)return;if(!map[k])map[k]={name:p.supplier,phone:p.phone||"",purchased:0,paid:0,due:0};map[k].purchased+=Number(p.total)||0;map[k].paid+=Number(p.paid)||0;if(p.phone)map[k].phone=p.phone});db.supplierPayments.forEach(p=>{let k=supplierKey(p.name);if(!k)return;if(!map[k])map[k]={name:p.name,phone:p.phone||"",purchased:0,paid:0,due:0};map[k].paid+=Number(p.amount)||0;if(p.phone)map[k].phone=p.phone});Object.values(map).forEach(s=>s.due=Math.max(0,s.purchased-s.paid));return Object.values(map)}
+function warrantyDays(p,c){if(p==="custom")return Math.max(0,Number(c)||0);return ({6:180,12:365,24:730,36:1095})[Number(p)]||0}function warrantyText(p,c,d){if(String(p)==="6")return msg("6 Months","6 ماہ");if(String(p)==="12")return msg("1 Year","1 سال");if(String(p)==="24")return msg("2 Years","2 سال");if(String(p)==="36")return msg("3 Years","3 سال");if(String(p)==="custom"){let n=Number(c)||Number(d)||0;return n>0?n+" "+msg("Days","دن"):tr("none")}return tr("none")}
+function saveProduct(){let name=val("pName");if(!name)return alert(msg("Enter item name","سامان کا نام لکھیں"));let id=val("pId"),old=db.products.find(p=>p.id===id),p={id:id||String(Date.now()),name,model:val("pModel"),buy:num("pBuy"),sell:num("pSell"),qty:num("pQty"),min:num("pMin"),warranty:val("pWarranty"),custom:num("pCustom")};if(old)db.products[db.products.indexOf(old)]=p;else db.products.push(p);save();clearProduct();renderProducts();fillSelects();alert(msg("Product saved","سامان محفوظ ہوگیا"))}
+function clearProduct(){["pId","pName","pModel","pBuy","pSell","pQty","pCustom"].forEach(x=>set(x,""));set("pMin",2);set("pWarranty","0")}
+function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;["pId","pName","pModel","pBuy","pSell","pQty","pMin","pWarranty","pCustom"].forEach((x,i)=>set(x,[p.id,p.name,p.model,p.buy,p.sell,p.qty,p.min,p.warranty,p.custom][i]));show("products")}
+function deleteProduct(id){if(confirm(msg("Delete product?","کیا سامان حذف کرنا ہے؟"))){db.products=db.products.filter(p=>p.id!==id);save();renderProducts();fillSelects()}}
+function warrantyLabel(p){return warrantyText(p.warranty,p.custom)}function renderProducts(){let q=val("productSearch").toLowerCase();document.getElementById("productRows").innerHTML=db.products.filter(p=>(p.name+" "+p.model).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.model)}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.qty}</td><td>${warrantyLabel(p)}</td><td><button onclick="editProduct('${p.id}')">${msg("Edit","ترمیم")}</button><button class="red" onclick="deleteProduct('${p.id}')">X</button></td></tr>`).join("")}
+function fillSelects(){["sProduct","buyProduct"].forEach(id=>{let el=document.getElementById(id),old=el.value;el.innerHTML=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty})</option>`).join("");if(old)el.value=old})}
+function addCart(){let p=db.products.find(x=>x.id===val("sProduct")),q=num("sQty");if(!p||q<1)return alert(msg("Select product and quantity","سامان اور تعداد منتخب کریں"));let old=cart.find(x=>x.id===p.id);if(q+(old?old.qty:0)>p.qty)return alert(msg("Stock not available","اسٹاک میں اتنا سامان موجود نہیں"));if(old)old.qty+=q;else cart.push({id:p.id,name:p.name,model:p.model,qty:q,price:p.sell,buy:p.buy,warranty:p.warranty,custom:p.custom});renderCart()}
+function renderCart(){let sub=cart.reduce((s,x)=>s+x.qty*x.price,0),total=Math.max(0,sub-num("sDiscount"));document.getElementById("cartRows").innerHTML=cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td><button class="red" onclick="cart.splice(${i},1);renderCart()">X</button></td></tr>`).join("");document.getElementById("cartTotal").textContent=tr("total")+": "+money(total)}
+function clearCart(){cart=[];renderCart()}
+function completeSale(){if(!cart.length)return alert(msg("Add products first","پہلے سامان شامل کریں"));for(let x of cart){let p=db.products.find(p=>p.id===x.id);if(!p||p.qty<x.qty)return alert(msg("Stock changed","اسٹاک تبدیل ہوچکا ہے"))}let sub=cart.reduce((s,x)=>s+x.qty*x.price,0),discount=num("sDiscount"),total=Math.max(0,sub-discount),received=num("sReceived");if(received>total||received<0)return alert(msg("Check received amount","وصول شدہ رقم درست لکھیں"));let customer=val("sCustomer")||"Walk-in Customer",phone=val("sPhone"),id="B"+Date.now(),sale={id,date:today(),customer,phone,items:JSON.parse(JSON.stringify(cart)),subtotal:sub,discount,total,received,due:total-received,method:val("sMethod")};for(let x of cart){db.products.find(p=>p.id===x.id).qty-=x.qty;let days=warrantyDays(x.warranty,x.custom);if(days>0){let expiry=new Date(today()+"T12:00:00");expiry.setDate(expiry.getDate()+days);db.warranties.push({id:"W"+Date.now()+Math.random().toString(16).slice(2,6),bill:id,customer,phone,product:x.name,model:x.model,serial:"",start:today(),expiry:expiry.toISOString().slice(0,10),days,period:x.warranty,custom:x.custom})}}db.sales.push(sale);if(sale.due>0&&!db.customers.some(c=>customerKey(c.name,c.phone)===customerKey(customer,phone)))db.customers.push({name:customer,phone,due:0});save();cart=[];renderCart();refresh();["sCustomer","sPhone"].forEach(x=>set(x,""));set("sReceived",0);set("sDiscount",0);printBill(sale)}
+function addPurchase(){let p=db.products.find(x=>x.id===val("buyProduct")),q=num("buyQty"),price=num("buyPrice"),supplier=val("supplier"),phone=val("supplierPhone"),total=q*price,paid=num("buyPaid");if(!p||q<1||!supplier||price<0)return alert(msg("Enter product, quantity, price and supplier","سامان، تعداد، قیمت اور سپلائر لکھیں"));if(paid>total||paid<0)return alert(msg("Paid amount cannot exceed purchase total","ادا شدہ رقم خریداری سے زیادہ نہیں ہوسکتی"));p.qty+=q;p.buy=price;db.purchases.push({id:"P"+Date.now(),date:today(),product:p.name,qty:q,price,total,supplier,phone,paid,due:total-paid});save();refresh();["buyQty","buyPrice","supplier","supplierPhone","buyPaid"].forEach(x=>set(x,""));set("buyPaid",0);alert(msg("Purchase saved. Supplier balance updated.","خریداری محفوظ ہوگئی۔ سپلائر کا حساب اپڈیٹ ہوگیا۔"))}
+function addPayment(){let name=val("cName"),phone=val("cPhone"),amount=num("cAmount");if(!name||amount<=0)return alert(msg("Enter customer and amount","گاہک اور رقم لکھیں"));let c=getCustomerBalances().find(x=>customerKey(x.name,x.phone)===customerKey(name,phone));if(!c||c.due<=0||amount>c.due)return alert(msg("Check customer due and payment amount","گاہک کا بقایا اور ادائیگی چیک کریں"));db.payments.push({date:today(),name,phone,amount});save();refresh();set("cAmount",0);alert(msg("Payment saved","ادائیگی محفوظ ہوگئی"))}
+function renderCustomers(){let list=getCustomerBalances().filter(c=>c.due>0);document.getElementById("customerRows").innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td><td><button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button><button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td></tr>`}
+function addSupplierPayment(){let name=val("spName"),phone=val("spPhone"),amount=num("spAmount");if(!name||amount<=0)return alert(msg("Enter supplier and payment amount","سپلائر کا نام اور رقم لکھیں"));let s=getSupplierBalances().find(x=>supplierKey(x.name)===supplierKey(name));if(!s||s.due<=0||amount>s.due)return alert(msg("Check supplier due and payment","سپلائر کا بقایا اور ادائیگی چیک کریں"));db.supplierPayments.push({date:today(),name,phone,amount});save();refresh();set("spAmount",0);alert(msg("Supplier payment saved","سپلائر کی ادائیگی محفوظ ہوگئی"))}
+function renderSuppliers(){let list=getSupplierBalances();document.getElementById("supplierRows").innerHTML=list.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.purchased)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="printSupplierAccount('${encodeURIComponent(s.name)}')">${tr("printAccount")}</button><button class="green" onclick="supplierMessage('${encodeURIComponent(s.name)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="supplierMessage('${encodeURIComponent(s.name)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="6">${msg("No supplier records","سپلائر کا کوئی ریکارڈ نہیں")}</td></tr>`;document.getElementById("supplierPaymentRows").innerHTML=db.supplierPayments.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.name)}</td><td>${money(p.amount)}</td></tr>`).join("")}
+function getCustomerInfo(name,phone){let sales=db.sales.filter(s=>customerKey(s.customer,s.phone)===customerKey(name,phone)),payments=db.payments.filter(p=>customerKey(p.name,p.phone)===customerKey(name,phone)),total=sales.reduce((a,s)=>a+(Number(s.due)||0),0),paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {sales,payments,total,paid,due:Math.max(0,total-paid),phone:phone||sales.find(s=>s.phone)?.phone||payments.find(p=>p.phone)?.phone||""}}
+function getSupplierInfo(name){let purchases=db.purchases.filter(p=>supplierKey(p.supplier)===supplierKey(name)),payments=db.supplierPayments.filter(p=>supplierKey(p.name)===supplierKey(name)),total=purchases.reduce((a,p)=>a+(Number(p.total)||0),0),paid=purchases.reduce((a,p)=>a+(Number(p.paid)||0),0)+payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {purchases,payments,total,paid,due:Math.max(0,total-paid),phone:payments.find(p=>p.phone)?.phone||purchases.find(p=>p.phone)?.phone||""}}
+function customerMessage(n,p,k){let name=decodeURIComponent(n),phone=decodeURIComponent(p),c=getCustomerInfo(name,phone);sendMessage(c.phone,k,`Tashfeen Electric & Electronics Store\nCustomer Account: ${name}\nTotal Due: ${money(c.total)}\nPayments Received: ${money(c.paid)}\nRemaining Due: ${money(c.due)}`)}
+function supplierMessage(n,k){let name=decodeURIComponent(n),s=getSupplierInfo(name);sendMessage(s.phone,k,`Tashfeen Electric & Electronics Store\nSupplier Account: ${name}\nTotal Purchases: ${money(s.total)}\nTotal Paid: ${money(s.paid)}\nRemaining Due: ${money(s.due)}`)}
+function sendMessage(phone,kind,text){let p=cleanPhone(phone);if(!p)return alert(tr("noPhone"));if(p.startsWith("0"))p="92"+p.slice(1);if(kind==="wa")window.open("https://wa.me/"+p+"?text="+encodeURIComponent(text),"_blank");else window.location.href="sms:"+p+"?body="+encodeURIComponent(text)}
+function printCustomerAccount(n,p){let name=decodeURIComponent(n),phone=decodeURIComponent(p),c=getCustomerInfo(name,phone),rows=c.sales.map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td></tr>`).join(""),pays=c.payments.map(x=>`<tr><td>${x.date}</td><td>${money(x.amount)}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>Customer Account</h3><p>${esc(name)} | ${esc(c.phone)}</p><table><tr><th>Date</th><th>Bill</th><th>Total</th><th>Received</th><th>Due</th></tr>${rows}</table><h3>Payments</h3><table><tr><th>Date</th><th>Amount</th></tr>${pays}</table><h2>Remaining Due: ${money(c.due)}</h2>`)}
+function printSupplierAccount(n){let name=decodeURIComponent(n),s=getSupplierInfo(name),rows=s.purchases.map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.total)}</td><td>${money(p.paid)}</td></tr>`).join(""),pays=s.payments.map(p=>`<tr><td>${p.date}</td><td>${money(p.amount)}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>Supplier Account: ${esc(name)}</h3><table><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Paid</th></tr>${rows}</table><h3>Payments</h3><table><tr><th>Date</th><th>Amount</th></tr>${pays}</table><h2>Remaining Due: ${money(s.due)}</h2>`)}
+function renderWarranties(){let q=val("wSearch").toLowerCase();document.getElementById("warrantyRows").innerHTML=db.warranties.filter(w=>(w.customer+" "+w.phone+" "+w.product).toLowerCase().includes(q)).map(w=>`<tr><td>${esc(w.customer)}</td><td>${esc(w.phone)}</td><td>${esc(w.product)}</td><td>${esc(w.serial||"-")}</td><td>${w.start}</td><td>${w.expiry}</td><td>${w.expiry>=today()?tr("active"):tr("expired")}</td><td><button onclick="printWarranty('${w.id}')">${tr("card")}</button></td></tr>`).join("")}
+function printWarranty(id){let w=db.warranties.find(x=>x.id===id);if(!w)return;printPage(`<h2>${esc(db.settings.name||"Tashfeen Electric & Electronics Store")}</h2><h3>PRODUCT WARRANTY CARD</h3><p>Customer: ${esc(w.customer)}</p><p>Mobile: ${esc(w.phone)}</p><p>Product: ${esc(w.product)}</p><p>Model: ${esc(w.model)}</p><p>Serial: ${esc(w.serial||"-")}</p><p>Bill: ${w.bill}</p><p>Period: ${warrantyText(w.period,w.custom,w.days)}</p><p>Start: ${w.start}</p><p>Expiry: ${w.expiry}</p><p>Warranty subject to company terms and conditions.</p><p>Customer Signature: __________ Shop Stamp: __________</p>`)}
+function printBill(s){let st=db.settings,items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),ws=db.warranties.filter(w=>w.bill===s.id),contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");printPage(`<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2><p>${esc(st.address||"")}</p><p>${esc(contacts)}</p><p>${esc(st.email||"")}</p><hr><h3>SALE BILL</h3><p>Bill: ${s.id} | Date: ${s.date}</p><p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table><p>Subtotal: ${money(s.subtotal)}</p><p>Discount: ${money(s.discount)}</p><h3>Grand Total: ${money(s.total)}</h3><p>Received: ${money(s.received)} | Due: ${money(s.due)}</p><h3>Warranty Details</h3>${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}<p>${esc(st.note||"Thank you for shopping!")}</p>`)}
+function printPage(content){let w=window.open("","_blank");if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));w.document.write(`<html><head><meta charset="UTF-8"><title>Print</title><style>body{font-family:Arial;padding:20px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:8px;text-align:center}</style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close()}
+function renderRecords(){document.getElementById("recordRows").innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td><td><button onclick="printBill(db.sales.find(x=>x.id==='${s.id}'))">Print</button><button onclick="sendWhatsApp('${s.id}')">WhatsApp</button></td></tr>`).join("");document.getElementById("purchaseRows").innerHTML=db.purchases.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td>${money(p.total)}</td><td>${esc(p.supplier||"")}</td><td>${money(p.paid||0)}</td><td>${money(p.due??(p.total-(p.paid||0)))}</td></tr>`).join("")}
+function sendWhatsApp(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let p=cleanPhone(s.phone);if(p.startsWith("0"))p="92"+p.slice(1);let t=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;if(!p)return alert(t);window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
+function updateEntryCategories(){let type=val("entryType"),el=document.getElementById("entryCategory"),cats=type==="expense"?["rent","electricity","labour","transport","repair","otherExpense"]:["otherIncomeCategory"];el.innerHTML=cats.map(k=>`<option value="${k}">${tr(k)}</option>`).join("")}
+function addEntry(){let date=val("entryDate")||today(),type=val("entryType"),category=val("entryCategory"),amount=num("entryAmount"),note=val("entryNote");if(!date||amount<=0)return alert(msg("Enter a valid date and amount","درست تاریخ اور رقم لکھیں"));db.entries=db.entries||[];db.entries.push({id:"E"+Date.now(),date,type,category,amount,note});save();renderAccounts();set("entryAmount","");set("entryNote","");alert(msg("Entry saved","اندراج محفوظ ہوگیا"))}
+function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
+function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
+function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
+function renderAccounts(){if(!document.getElementById("reportSummary"))return;let r=getAccountReport(),cards=[["salesRevenue",r.revenue],["cashAtSale",r.received],["creditSales",r.credit],["oldDueRecovery",r.recovery],["otherIncome",r.otherIncome],["cashIn",r.cashIn],["purchasesTotal",r.purchaseTotal],["supplierPaymentsTotal",r.supplierPaid],["totalExpenses",r.expense],["costOfGoods",r.cogs],["grossProfit",r.gross],["netProfit",r.net]];document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`).join("");document.getElementById("entryRows").innerHTML=(db.entries||[]).slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td><td>${tr(x.category)||esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note||"")}</td></tr>`).join("")||`<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`}
+function printAccountsReport(){let r=getAccountReport(),title=r.period==="day"?"Daily":r.period==="month"?"Monthly":"Yearly",rows=[["Sales Revenue",r.revenue],["Received at Sale",r.received],["Credit Sales",r.credit],["Old Due Recovery",r.recovery],["Other Income",r.otherIncome],["Cash Collected",r.cashIn],["Purchases",r.purchaseTotal],["Supplier Payments",r.supplierPaid],["Expenses",r.expense],["Cost of Goods Sold",r.cogs],["Gross Profit",r.gross],["Net Profit",r.net]].map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>${title} Business Report</h3><p>Period: ${esc(r.range)}</p><table><tr><th>Particulars</th><th>Amount</th></tr>${rows}</table><p>Note: Old due recovery is shown separately and is not counted again as sales revenue. Supplier payments are cash flow, not an additional expense in profit calculation.</p>`)}
+function refresh(){dashboard();renderProducts();renderCart();renderCustomers();renderSuppliers();renderWarranties();renderRecords();loadSettings();fillSelects();if(document.getElementById("entryDate")&&!val("entryDate"))set("entryDate",today());if(document.getElementById("reportDate")&&!val("reportDate"))set("reportDate",today());updateEntryCategories();renderAccounts()}
+function dashboard(){let low=db.products.filter(p=>p.qty<=p.min),put=(id,v)=>document.getElementById(id).textContent=v;put("dProducts",db.products.length);put("dStock",db.products.reduce((s,p)=>s+p.qty,0));put("dPurchase",money(db.products.reduce((s,p)=>s+p.qty*p.buy,0)));put("dSaleValue",money(db.products.reduce((s,p)=>s+p.qty*p.sell,0)));put("dSales",money(db.sales.reduce((s,x)=>s+x.total,0)));put("dDue",money(getCustomerBalances().reduce((s,c)=>s+c.due,0)));put("dSupplierDue",money(getSupplierBalances().reduce((s,c)=>s+c.due,0)));put("dWarranty",db.warranties.filter(w=>w.expiry>=today()).length);put("dLow",low.length);document.getElementById("lowList").innerHTML=low.map(p=>`<p>${esc(p.name)} — ${p.qty}</p>`).join("")||msg("No low stock items","کم اسٹاک والی کوئی چیز نہیں")}
+function saveSettings(){db.settings={name:val("shopName"),address:val("shopAddress"),phone1:val("shopPhone1"),phone2:val("shopPhone2"),phone3:val("shopPhone3"),phone4:val("shopPhone4"),email:val("shopEmail"),note:val("shopNote")};save();alert(msg("Settings saved","ترتیبات محفوظ ہوگئیں"))}
+function loadSettings(){let s=db.settings;set("shopName",s.name||"Tashfeen Electric & Electronics Store");set("shopAddress",s.address);set("shopPhone1",s.phone1);set("shopPhone2",s.phone2);set("shopPhone3",s.phone3);set("shopPhone4",s.phone4);set("shopEmail",s.email);set("shopNote",s.note)}
+function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Tashfeen-Store-Backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error();if(!confirm(msg("Replace current data with backup?","موجودہ ڈیٹا بیک اپ سے تبدیل کرنا ہے؟")))return;db={...db,...x};["supplierPayments","payments","warranties","purchases","customers"].forEach(k=>db[k]=db[k]||[]);save();refresh();alert(msg("Backup restored","بیک اپ بحال ہوگیا"))}catch(err){alert(msg("Invalid backup file","غلط بیک اپ فائل"))}e.target.value=""};r.readAsText(f)}
+// Firebase cloud backup: Admin-only, manual backup/restore. Never stores passwords or secret keys here.
+const firebaseConfig={apiKey:"AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",authDomain:"tashfeen-electric-store-2026.firebaseapp.com",projectId:"tashfeen-electric-store-2026",storageBucket:"tashfeen-electric-store-2026.firebasestorage.app",messagingSenderId:"139412477430",appId:"1:139412477430:web:5ea5506a97337aed69a3d7"};
+let cloudDb=null,cloudReady=false;
+function cloudStatus(t){let el=document.getElementById("cloudStatus");if(el)el.textContent=t}
+function initCloud(){try{if(!window.firebase){cloudStatus("Firebase SDK could not load. Local app and local backup still work.");return}if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);cloudDb=firebase.firestore();cloudReady=true;firebase.auth().onAuthStateChanged(async user=>{if(!user){cloudStatus("Not signed in. Sign in through the app login first.");document.getElementById("cloudUpload").disabled=true;document.getElementById("cloudRestore").disabled=true;return}try{let u=await cloudDb.collection("Users").doc(user.uid).get();let d=u.data()||{};let admin=u.exists&&d.active===true&&d.role==="admin";document.getElementById("cloudUpload").disabled=!admin;document.getElementById("cloudRestore").disabled=!admin;cloudStatus(admin?"Signed in as active Admin. Cloud backup and restore are available.":"Admin access required. Staff accounts cannot access cloud backup.")}catch(e){cloudStatus("Could not verify Admin access: "+e.message)}})}catch(e){cloudStatus("Cloud setup error: "+e.message)}}
+function waitCloudUser(){return new Promise((resolve,reject)=>{if(!cloudReady)return reject(Error("Firebase is not ready. Open the app while connected to internet."));let unsub=()=>{};unsub=firebase.auth().onAuthStateChanged(user=>{unsub();user?resolve(user):reject(Error("Please sign in again."))},reject)})}
+async function requireCloudAdmin(){let user=await waitCloudUser(),u=await cloudDb.collection("Users").doc(user.uid).get(),d=u.data()||{};if(!u.exists||d.active!==true||d.role!=="admin")throw Error("Only an active Admin account can use cloud backup.");return user}
+async function cloudBackup(){try{document.getElementById("cloudUpload").disabled=true;await requireCloudAdmin();await cloudDb.collection("StoreData").doc("main").set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:firebase.auth().currentUser.uid});cloudStatus("Cloud backup uploaded successfully. Keep downloading a local backup too.");alert("Cloud backup uploaded successfully.")}catch(e){cloudStatus("Cloud backup failed: "+e.message);alert("Cloud backup failed: "+e.message)}finally{document.getElementById("cloudUpload").disabled=false}}
+async function cloudRestoreData(){if(!confirm("Restore cloud backup? This will replace the data currently stored in this browser."))return;try{document.getElementById("cloudRestore").disabled=true;await requireCloudAdmin();let snap=await cloudDb.collection("StoreData").doc("main").get();if(!snap.exists)throw Error("No cloud backup was found.");let x=snap.data().data;if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error("Cloud backup data is invalid.");db={...db,...x};["supplierPayments","payments","warranties","purchases","customers","products","sales"].forEach(k=>db[k]=db[k]||[]);db.settings=db.settings||{};save();refresh();cloudStatus("Cloud backup restored successfully.");alert("Cloud backup restored successfully.")}catch(e){cloudStatus("Cloud restore failed: "+e.message);alert("Cloud restore failed: "+e.message)}finally{document.getElementById("cloudRestore").disabled=false}}
+load();refresh();initCloud();
 </script>
 </body>
 </html>
