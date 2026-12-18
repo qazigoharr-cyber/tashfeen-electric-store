@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#12304a">
 <link rel="manifest" href="./manifest.json">
 <title>Tashfeen Store Login</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f8;color:#12304a}
@@ -19,9 +20,15 @@ button.staff{background:#1767a0}
 input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radius:8px;font-size:16px}
 #msg{color:#c62828;font-size:14px;min-height:20px}
 #appFrame{display:none;width:100%;height:100vh;height:100dvh;border:0}
+#logout{
+ position:fixed;right:10px;top:10px;z-index:9999;
+ width:auto;padding:9px 14px;margin:0;
+ background:#b3261e;font-size:14px;
+}
 .small{font-size:12px}
 </style>
 </head>
+
 <body>
 
 <div id="login">
@@ -55,10 +62,13 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
  </div>
 </div>
 
+<button id="logout" onclick="logoutNow()" style="display:none">Logout</button>
 <iframe id="appFrame" title="Tashfeen Store"></iframe>
 
 <script>
 const KEY="tashfeenLoginV1";
+const SESSION_KEY="tashfeenSessionV1";
+
 let selectedRole="";
 
 async function hashPassword(p){
@@ -68,12 +78,41 @@ async function hashPassword(p){
  .map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
+function message(t){
+ document.getElementById("msg").textContent=t;
+}
+
+function hideLoginParts(){
+ document.getElementById("setup").style.display="none";
+ document.getElementById("choose").style.display="none";
+ document.getElementById("passwordBox").style.display="none";
+}
+
 function start(){
- if(!localStorage.getItem(KEY)){
+ const saved=localStorage.getItem(KEY);
+
+ if(!saved){
   document.getElementById("setup").style.display="block";
+  return;
+ }
+
+ const session=getSession();
+
+ if(session){
+  openApp(session.role);
  }else{
   document.getElementById("choose").style.display="block";
  }
+}
+
+function getSession(){
+ try{
+  const session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+  if(session && (session.role==="admin" || session.role==="staff")){
+   return session;
+  }
+ }catch(e){}
+ return null;
 }
 
 async function savePasswords(){
@@ -84,6 +123,7 @@ async function savePasswords(){
   message("Dono password kam az kam 4 characters ke hon.");
   return;
  }
+
  if(a===s){
   message("Admin aur Staff ke password alag rakhein.");
   return;
@@ -116,34 +156,69 @@ function backToRoles(){
 
 async function loginNow(){
  const p=document.getElementById("password").value;
+
  if(!p){
   message("Password likhein.");
   return;
  }
 
- const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+ let saved={};
+ try{
+  saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+ }catch(e){}
+
  if(await hashPassword(p)!==saved[selectedRole]){
   message("Password ghalat hai. Dobara koshish karein.");
   return;
  }
 
+ localStorage.setItem(SESSION_KEY,JSON.stringify({
+  role:selectedRole,
+  loggedIn:true
+ }));
+
+ openApp(selectedRole);
+}
+
+function openApp(role){
+ selectedRole=role;
+
  document.getElementById("login").style.display="none";
+ document.getElementById("logout").style.display="block";
 
  const frame=document.getElementById("appFrame");
+ frame.style.display="block";
 
- // Pehle load handler lagayein, phir app load karein.
  frame.onload=function(){
-  try{
-   if(selectedRole==="staff"){
+  if(selectedRole==="staff"){
+   try{
     restrictStaff();
+   }catch(e){
+    alert("Staff permissions apply nahi ho sakin.");
    }
-  }catch(e){
-   alert("App permissions apply nahi ho sakin. Admin se rabta karein.");
   }
  };
 
- frame.style.display="block";
- frame.src="./index.html?version=staff-access-3";
+ frame.src="./index.html?version=staff-access-4";
+}
+
+function logoutNow(){
+ if(!confirm("Kya aap Logout karna chahte hain?"))return;
+
+ localStorage.removeItem(SESSION_KEY);
+
+ const frame=document.getElementById("appFrame");
+ frame.onload=null;
+ frame.src="about:blank";
+ frame.style.display="none";
+
+ document.getElementById("logout").style.display="none";
+ document.getElementById("login").style.display="flex";
+
+ hideLoginParts();
+ document.getElementById("password").value="";
+ document.getElementById("choose").style.display="block";
+ message("Aap Logout ho gaye hain.");
 }
 
 function restrictStaff(){
@@ -151,12 +226,10 @@ function restrictStaff(){
  const w=frame.contentWindow;
  const d=frame.contentDocument;
 
- // Sirf Sale / Bill ka navigation button dikhayein.
  d.querySelectorAll("nav button").forEach(btn=>{
   btn.style.display=btn.dataset.t==="sales"?"block":"none";
  });
 
- // Sirf Sales section dikhayein.
  d.querySelectorAll("main section").forEach(section=>{
   if(section.id==="sales"){
    section.classList.remove("hidden");
@@ -167,30 +240,31 @@ function restrictStaff(){
   }
  });
 
- // Staff doosre sections open na kar sake.
  const originalShow=w.show;
+
  if(typeof originalShow==="function"){
   w.show=function(id){
    if(id!=="sales")return;
+
    d.querySelectorAll("main section").forEach(section=>{
     section.classList.add("hidden");
     section.style.display="none";
    });
+
    const sales=d.getElementById("sales");
-   sales.classList.remove("hidden");
-   sales.style.display="block";
+
+   if(sales){
+    sales.classList.remove("hidden");
+    sales.style.display="block";
+   }
+
    if(typeof w.refresh==="function")w.refresh();
   };
  }
 
- // Staff ko seedha Sale / Bill screen par le jayein.
  if(typeof w.show==="function"){
   w.show("sales");
  }
-}
-
-function message(t){
- document.getElementById("msg").textContent=t;
 }
 
 start();
@@ -202,5 +276,6 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+
 </body>
 </html>
