@@ -23,27 +23,24 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
 </style>
 </head>
 <body>
-
 <div id="login">
  <div class="panel">
   <h2>TASHFEEN ELECTRIC</h2>
   <p>Electric & Electronics Store</p>
   <div id="setup" style="display:none">
    <h3>First Time Setup</h3>
-   <p>Admin aur Staff ke password khud banayein.</p>
+   <p>Admin aur Staff ke alag password banayein.</p>
    <input id="adminNew" type="password" placeholder="Admin password">
    <input id="staffNew" type="password" placeholder="Staff password">
    <button onclick="savePasswords()">Save Passwords</button>
   </div>
-
   <div id="choose" style="display:none">
-   <h3>Login / لاگ اِن</h3>
+   <h3>Login</h3>
    <button onclick="selectRole('admin')">ADMIN</button>
    <button class="staff" onclick="selectRole('staff')">STAFF</button>
   </div>
-
   <div id="passwordBox" style="display:none">
-   <h3 id="roleTitle">Login</h3>
+   <h3 id="roleTitle"></h3>
    <input id="password" type="password" placeholder="Enter password">
    <button onclick="loginNow()">Login</button>
    <button style="background:#687987" onclick="backToRoles()">Back</button>
@@ -62,13 +59,11 @@ let selectedRole="";
 async function hashPassword(p){
  const data=new TextEncoder().encode(p);
  const hash=await crypto.subtle.digest("SHA-256",data);
- return Array.from(new Uint8Array(hash))
- .map(b=>b.toString(16).padStart(2,"0")).join("");
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
 function start(){
- const saved=localStorage.getItem(KEY);
- if(!saved){
+ if(!localStorage.getItem(KEY)){
   document.getElementById("setup").style.display="block";
  }else{
   document.getElementById("choose").style.display="block";
@@ -78,32 +73,23 @@ function start(){
 async function savePasswords(){
  const a=document.getElementById("adminNew").value;
  const s=document.getElementById("staffNew").value;
- if(a.length<4 || s.length<4){
-  message("Dono password kam az kam 4 characters ke hon.");
-  return;
- }
- if(a===s){
-  message("Admin aur Staff ke password alag rakhein.");
-  return;
- }
- const data={
+ if(a.length<4||s.length<4){message("Dono password kam az kam 4 characters ke hon.");return}
+ if(a===s){message("Dono password alag rakhein.");return}
+ localStorage.setItem(KEY,JSON.stringify({
   admin:await hashPassword(a),
   staff:await hashPassword(s)
- };
- localStorage.setItem(KEY,JSON.stringify(data));
+ }));
  document.getElementById("setup").style.display="none";
  document.getElementById("choose").style.display="block";
- message("Passwords save ho gaye. Ab login karein.");
+ message("Passwords save ho gaye.");
 }
 
 function selectRole(role){
  selectedRole=role;
  document.getElementById("choose").style.display="none";
  document.getElementById("passwordBox").style.display="block";
- document.getElementById("roleTitle").textContent=
- role==="admin"?"ADMIN LOGIN":"STAFF LOGIN";
+ document.getElementById("roleTitle").textContent=role.toUpperCase()+" LOGIN";
  document.getElementById("password").value="";
- document.getElementById("password").focus();
  message("");
 }
 
@@ -117,10 +103,8 @@ async function loginNow(){
  const p=document.getElementById("password").value;
  if(!p){message("Password likhein.");return}
  const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
- const entered=await hashPassword(p);
- if(entered!==saved[selectedRole]){
-  message("Password ghalat hai. Dobara koshish karein.");
-  return;
+ if(await hashPassword(p)!==saved[selectedRole]){
+  message("Password ghalat hai.");return;
  }
  document.getElementById("login").style.display="none";
  const frame=document.getElementById("appFrame");
@@ -131,28 +115,31 @@ async function loginNow(){
 }
 
 function restrictStaff(){
- const doc=document.getElementById("appFrame").contentDocument;
- if(!doc)return;
+ const w=document.getElementById("appFrame").contentWindow;
+ const d=w.document;
 
- // Staff ke liye sirf sale/bill se mutaliq navigation dikhayein.
- const allowed=/sale|sales|sell|bill|فروخت|سیل|بل/i;
-
- doc.querySelectorAll("nav button, nav a, button, a").forEach(el=>{
-  const t=(el.innerText||el.textContent||"").trim();
-  if(t && !allowed.test(t) &&
-     !/print|whatsapp|sms|پرنٹ/i.test(t)){
-   el.style.display="none";
-  }
+ // Staff ko sirf Sales section dikhayein.
+ d.querySelectorAll("main section").forEach(section=>{
+  section.style.display=section.id==="sales"?"block":"none";
+  section.classList.remove("hidden");
  });
 
- // Products, purchase, accounts, settings waghera ke sections chhupayein.
- doc.querySelectorAll("section, main > div, [id]").forEach(el=>{
-  const id=(el.id||"").toLowerCase();
-  const cls=(typeof el.className==="string"?el.className:"").toLowerCase();
-  if(/product|purchase|supplier|customer|warranty|setting|backup|record|dashboard|stock/.test(id+" "+cls)){
-   el.style.display="none";
-  }
+ // Dashboard, products, purchase, customer, supplier,
+ // warranty, records aur settings ke navigation buttons band.
+ d.querySelectorAll('button[onclick*="show("],a[onclick*="show("]').forEach(btn=>{
+  const code=btn.getAttribute("onclick")||"";
+  btn.style.display=/show\(['"]sales['"]\)/.test(code)?"":"none";
  });
+
+ // Navigation function bhi Sales ke ilawa doosra section nahi khol sakta.
+ const originalShow=w.show;
+ if(typeof originalShow==="function"){
+  w.show=function(id){
+   if(id!=="sales")return;
+   return originalShow.call(w,"sales");
+  };
+ }
+ if(typeof w.show==="function")w.show("sales");
 }
 
 function message(t){
@@ -163,8 +150,7 @@ start();
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js")
-   .catch(e=>console.log(e));
+  navigator.serviceWorker.register("./service-worker.js").catch(e=>console.log(e));
  });
 }
 </script>
