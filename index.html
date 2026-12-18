@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -115,15 +116,81 @@ function printCustomerAccount(n,p){let name=decodeURIComponent(n),phone=decodeUR
 function printSupplierAccount(n){let name=decodeURIComponent(n),s=getSupplierInfo(name),rows=s.purchases.map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.total)}</td><td>${money(p.paid)}</td></tr>`).join(""),pays=s.payments.map(p=>`<tr><td>${p.date}</td><td>${money(p.amount)}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>Supplier Account: ${esc(name)}</h3><table><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Paid</th></tr>${rows}</table><h3>Payments</h3><table><tr><th>Date</th><th>Amount</th></tr>${pays}</table><h2>Remaining Due: ${money(s.due)}</h2>`)}
 function renderWarranties(){let q=val("wSearch").toLowerCase();document.getElementById("warrantyRows").innerHTML=db.warranties.filter(w=>(w.customer+" "+w.phone+" "+w.product).toLowerCase().includes(q)).map(w=>`<tr><td>${esc(w.customer)}</td><td>${esc(w.phone)}</td><td>${esc(w.product)}</td><td>${esc(w.serial||"-")}</td><td>${w.start}</td><td>${w.expiry}</td><td>${w.expiry>=today()?tr("active"):tr("expired")}</td><td><button onclick="printWarranty('${w.id}')">${tr("card")}</button></td></tr>`).join("")}
 function printWarranty(id){let w=db.warranties.find(x=>x.id===id);if(!w)return;printPage(`<h2>${esc(db.settings.name||"Tashfeen Electric & Electronics Store")}</h2><h3>PRODUCT WARRANTY CARD</h3><p>Customer: ${esc(w.customer)}</p><p>Mobile: ${esc(w.phone)}</p><p>Product: ${esc(w.product)}</p><p>Model: ${esc(w.model)}</p><p>Serial: ${esc(w.serial||"-")}</p><p>Bill: ${w.bill}</p><p>Period: ${warrantyText(w.period,w.custom,w.days)}</p><p>Start: ${w.start}</p><p>Expiry: ${w.expiry}</p><p>Warranty subject to company terms and conditions.</p><p>Customer Signature: __________ Shop Stamp: __________</p>`)}
-function printBill(s){let st=db.settings,items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),ws=db.warranties.filter(w=>w.bill===s.id),contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");printPage(`<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2><p>${esc(st.address||"")}</p><p>${esc(contacts)}</p><p>${esc(st.email||"")}</p><hr><h3>SALE BILL</h3><p>Bill: ${s.id} | Date: ${s.date}</p><p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table><p>Subtotal: ${money(s.subtotal)}</p><p>Discount: ${money(s.discount)}</p><h3>Grand Total: ${money(s.total)}</h3><p>Received: ${money(s.received)} | Due: ${money(s.due)}</p><h3>Warranty Details</h3>${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}<p>${esc(st.note||"Thank you for shopping!")}</p>`)}
-function printPage(content){let w=window.open("","_blank");if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));w.document.write(`<html><head><meta charset="UTF-8"><title>Print</title><style>body{font-family:Arial;padding:20px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:8px;text-align:center}</style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close()}
+function printBill(s){
+let st=db.settings,
+items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),
+ws=db.warranties.filter(w=>w.bill===s.id),
+contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");
+printPage(`
+<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2>
+<p>${esc(st.address||"")}</p>
+<p>${esc(contacts)}</p>
+<p>${esc(st.email||"")}</p>
+<hr>
+<h3>SALE BILL</h3>
+<p>Bill: ${s.id} | Date: ${s.date}</p>
+<p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p>
+<table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table>
+<p>Subtotal: ${money(s.subtotal)}</p>
+<p>Discount: ${money(s.discount)}</p>
+<h3>Grand Total: ${money(s.total)}</h3>
+<p>Received: ${money(s.received)} | Due: ${money(s.due)}</p>
+<h3>Warranty Details</h3>
+${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}
+<p>${esc(st.note||"Thank you for shopping!")}</p>
+<div class="stamp-sign-area">
+<div class="round-stamp">
+<strong>TASHFEEN</strong>
+<span>ELECTRIC &amp;</span>
+<span>ELECTRONICS STORE</span>
+<span class="stamp-place">DROSH • CHITRAL</span>
+</div>
+<div class="signature-line">Authorized Signature</div>
+</div>
+`)}
+function printPage(content){
+let w=window.open("","_blank");
+if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));
+w.document.write(`<html><head><meta charset="UTF-8"><title>Print</title><style>
+body{font-family:Arial;padding:20px;color:#111}
+h2,h3{text-align:center}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #555;padding:8px;text-align:center}
+.stamp-sign-area{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:35px;page-break-inside:avoid}
+.round-stamp{width:130px;height:130px;border:4px double #111;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:10px;font-weight:bold;line-height:1.5;transform:rotate(-7deg);flex-shrink:0}
+.round-stamp strong{font-size:15px;border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:4px}
+.round-stamp .stamp-place{border-top:1px solid #111;padding-top:4px;margin-top:4px;font-size:10px}
+.signature-line{width:180px;text-align:center;border-top:1px solid #111;padding-top:7px;margin-bottom:12px;font-size:12px}
+@media print{body{padding:10px}.round-stamp{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);
+w.document.close()
+}
 function renderRecords(){document.getElementById("recordRows").innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td><td><button onclick="printBill(db.sales.find(x=>x.id==='${s.id}'))">Print</button><button onclick="sendWhatsApp('${s.id}')">WhatsApp</button></td></tr>`).join("");document.getElementById("purchaseRows").innerHTML=db.purchases.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td>${money(p.total)}</td><td>${esc(p.supplier||"")}</td><td>${money(p.paid||0)}</td><td>${money(p.due??(p.total-(p.paid||0)))}</td></tr>`).join("")}
 function sendWhatsApp(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let p=cleanPhone(s.phone);if(p.startsWith("0"))p="92"+p.slice(1);let t=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;if(!p)return alert(t);window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
 function updateEntryCategories(){let type=val("entryType"),el=document.getElementById("entryCategory"),cats=type==="expense"?["rent","electricity","labour","transport","repair","otherExpense"]:["otherIncomeCategory"];el.innerHTML=cats.map(k=>`<option value="${k}">${tr(k)}</option>`).join("")}
 function addEntry(){let date=val("entryDate")||today(),type=val("entryType"),category=val("entryCategory"),amount=num("entryAmount"),note=val("entryNote");if(!date||amount<=0)return alert(msg("Enter a valid date and amount","درست تاریخ اور رقم لکھیں"));db.entries=db.entries||[];db.entries.push({id:"E"+Date.now(),date,type,category,amount,note});save();renderAccounts();set("entryAmount","");set("entryNote","");alert(msg("Entry saved","اندراج محفوظ ہوگیا"))}
 function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
-function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
+function getAccountReport(){
+let period=val("reportPeriod")||"day",range=reportRange(),
+sales=db.sales.filter(x=>inReportRange(x.date,range,period)),
+payments=db.payments.filter(x=>inReportRange(x.date,range,period)),
+purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),
+supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),
+entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));
+let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),
+received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),
+credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),
+recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),
+purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),
+supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),
+expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),
+otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),
+cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),
+gross=revenue-cogs,
+net=gross+otherIncome-expense;
+return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}
+}
 function renderAccounts(){if(!document.getElementById("reportSummary"))return;let r=getAccountReport(),cards=[["salesRevenue",r.revenue],["cashAtSale",r.received],["creditSales",r.credit],["oldDueRecovery",r.recovery],["otherIncome",r.otherIncome],["cashIn",r.cashIn],["purchasesTotal",r.purchaseTotal],["supplierPaymentsTotal",r.supplierPaid],["totalExpenses",r.expense],["costOfGoods",r.cogs],["grossProfit",r.gross],["netProfit",r.net]];document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`).join("");document.getElementById("entryRows").innerHTML=(db.entries||[]).slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td><td>${tr(x.category)||esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note||"")}</td></tr>`).join("")||`<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`}
 function printAccountsReport(){let r=getAccountReport(),title=r.period==="day"?"Daily":r.period==="month"?"Monthly":"Yearly",rows=[["Sales Revenue",r.revenue],["Received at Sale",r.received],["Credit Sales",r.credit],["Old Due Recovery",r.recovery],["Other Income",r.otherIncome],["Cash Collected",r.cashIn],["Purchases",r.purchaseTotal],["Supplier Payments",r.supplierPaid],["Expenses",r.expense],["Cost of Goods Sold",r.cogs],["Gross Profit",r.gross],["Net Profit",r.net]].map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>${title} Business Report</h3><p>Period: ${esc(r.range)}</p><table><tr><th>Particulars</th><th>Amount</th></tr>${rows}</table><p>Note: Old due recovery is shown separately and is not counted again as sales revenue. Supplier payments are cash flow, not an additional expense in profit calculation.</p>`)}
 function refresh(){dashboard();renderProducts();renderCart();renderCustomers();renderSuppliers();renderWarranties();renderRecords();loadSettings();fillSelects();if(document.getElementById("entryDate")&&!val("entryDate"))set("entryDate",today());if(document.getElementById("reportDate")&&!val("reportDate"))set("reportDate",today());updateEntryCategories();renderAccounts()}
