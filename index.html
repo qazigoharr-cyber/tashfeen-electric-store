@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tashfeen & Qureshi Store Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3f7;color:#243746;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{background:white;width:100%;max-width:430px;padding:25px;border-radius:16px;box-shadow:0 5px 25px #0002}
+h2{text-align:center;color:#12304a;margin-top:0}
+p{text-align:center;color:#64748b}
+label{display:block;font-weight:bold;margin:15px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#12304a;color:white;font-size:16px;margin-top:16px;cursor:pointer}
+.secondary{background:#526779}
+.hidden{display:none!important}
+.msg{text-align:center;margin-top:12px;color:#b42318}
+#workspace{position:fixed;inset:0;background:#eef3f7}
+.top{height:54px;background:#12304a;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.top button{width:auto;margin:0;padding:8px 12px;font-size:14px}
+iframe{width:100%;height:calc(100% - 54px);border:0;background:white}
+.small{font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="card" id="setup" style="display:none">
+<h2>Welcome to Tashfeen & Qureshi Store</h2>
+<p>Create your Admin and Staff passwords</p>
+<label>Admin Password</label>
+<input id="adminNew" type="password" placeholder="Create admin password">
+<label>Confirm Admin Password</label>
+<input id="adminConfirm" type="password" placeholder="Confirm admin password">
+<label>Staff Password</label>
+<input id="staffNew" type="password" placeholder="Create staff password">
+<label>Confirm Staff Password</label>
+<input id="staffConfirm" type="password" placeholder="Confirm staff password">
+<button onclick="createAccounts()">Save Passwords</button>
+<div class="msg" id="setupMsg"></div>
+</div>
+
+<div class="card" id="login" style="display:none">
+<h2>Tashfeen & Qureshi Store</h2>
+<p>Admin / Staff Login</p>
+<label>Select Account</label>
+<select id="role">
+<option value="admin">Admin</option>
+<option value="staff">Staff</option>
+</select>
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')loginNow()">
+<button onclick="loginNow()">Login</button>
+<div class="msg" id="loginMsg"></div>
+<p class="small">Forgot password? Admin can reset Staff password after login.</p>
+</div>
+
+<div id="workspace" class="hidden">
+<div class="top">
+<strong id="welcome"></strong>
+<div>
+<button class="secondary" onclick="passwordPanel()">Password</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+<iframe id="appFrame" title="Store application"></iframe>
+</div>
+
+<div class="card hidden" id="passwordBox" style="position:fixed;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% - 36px);max-width:430px">
+<h2>Password Settings</h2>
+<div id="ownPassword">
+<label>Current Password</label>
+<input id="currentPass" type="password">
+<label>New Password</label>
+<input id="newPass" type="password">
+<label>Confirm New Password</label>
+<input id="confirmPass" type="password">
+<button onclick="changeOwnPassword()">Change My Password</button>
+</div>
+<div id="staffReset" class="hidden">
+<hr>
+<h3>Reset Staff Password</h3>
+<label>Admin Password</label>
+<input id="adminVerify" type="password">
+<label>New Staff Password</label>
+<input id="staffResetNew" type="password">
+<label>Confirm Staff Password</label>
+<input id="staffResetConfirm" type="password">
+<button onclick="resetStaff()">Reset Staff Password</button>
+</div>
+<button class="secondary" onclick="closePassword()">Close</button>
+<div class="msg" id="passMsg"></div>
+</div>
+
+<script>
+const KEY="tashfeenLoginV1";
+let activeRole="";
+
+function getAccounts(){
+ try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}
+}
+async function hashPassword(p){
+ const data=new TextEncoder().encode(p);
+ const hash=await crypto.subtle.digest("SHA-256",data);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function showScreen(){
+ const data=getAccounts();
+ document.getElementById("setup").style.display=data?"none":"block";
+ document.getElementById("login").style.display=data?"block":"none";
+}
+async function createAccounts(){
+ const a=document.getElementById("adminNew").value;
+ const ac=document.getElementById("adminConfirm").value;
+ const s=document.getElementById("staffNew").value;
+ const sc=document.getElementById("staffConfirm").value;
+ const msg=document.getElementById("setupMsg");
+ if(a.length<6||s.length<6){msg.textContent="Passwords must be at least 6 characters.";return}
+ if(a!==ac||s!==sc){msg.textContent="Passwords do not match.";return}
+ const ah=await hashPassword(a), sh=await hashPassword(s);
+ if(ah===sh){msg.textContent="Admin and Staff passwords must be different.";return}
+ localStorage.setItem(KEY,JSON.stringify({admin:ah,staff:sh}));
+ msg.textContent="Passwords saved. Please login.";
+ showScreen();
+}
+async function loginNow(){
+ const role=document.getElementById("role").value;
+ const p=document.getElementById("password").value;
+ const data=getAccounts();
+ const msg=document.getElementById("loginMsg");
+ if(!data){showScreen();return}
+ const h=await hashPassword(p);
+ if(h!==data[role]){msg.textContent="Incorrect password.";return}
+ activeRole=role;
+ document.getElementById("login").style.display="none";
+ document.getElementById("setup").style.display="none";
+ document.getElementById("workspace").classList.remove("hidden");
+ document.getElementById("welcome").textContent=role==="admin"?"Admin":"Staff";
+ const frame=document.getElementById("appFrame");
+ frame.onload=()=>{if(activeRole==="staff")restrictStaff()};
+ frame.src="./app.html?v=2";
+ document.getElementById("password").value="";
+}
+function restrictStaff(){
+ try{
+  const w=document.getElementById("appFrame").contentWindow;
+  const d=w.document;
+  d.querySelectorAll("nav button").forEach(b=>{
+   if(b.dataset.t!=="sales")b.style.display="none";
+  });
+  const original=w.show;
+  if(typeof original==="function"){
+   w.show=function(tab){
+    if(tab!=="sales")return;
+    original(tab);
+   };
+   w.show("sales");
+  }
+ }catch(e){}
+}
+function logout(){
+ document.getElementById("appFrame").src="about:blank";
+ document.getElementById("workspace").classList.add("hidden");
+ document.getElementById("login").style.display="block";
+ document.getElementById("loginMsg").textContent="";
+ document.getElementById("password").value="";
+ activeRole="";
+}
+function passwordPanel(){
+ document.getElementById("passMsg").textContent="";
+ document.getElementById("ownPassword").classList.remove("hidden");
+ document.getElementById("staffReset").classList.toggle("hidden",activeRole!=="admin");
+ document.getElementById("passwordBox").classList.remove("hidden");
+}
+function closePassword(){
+ document.getElementById("passwordBox").classList.add("hidden");
+ ["currentPass","newPass","confirmPass","adminVerify","staffResetNew","staffResetConfirm"].forEach(id=>document.getElementById(id).value="");
+}
+async function changeOwnPassword(){
+ const data=getAccounts(),msg=document.getElementById("passMsg");
+ const current=document.getElementById("currentPass").value;
+ const next=document.getElementById("newPass").value;
+ const confirm=document.getElementById("confirmPass").value;
+ if(await hashPassword(current)!==data[activeRole]){msg.textContent="Current password is incorrect.";return}
+ if(next.length<6){msg.textContent="New password must be at least 6 characters.";return}
+ if(next!==confirm){msg.textContent="New passwords do not match.";return}
+ const h=await hashPassword(next);
+ if(activeRole==="admin"&&h===data.staff){msg.textContent="Choose a different password from Staff.";return}
+ if(activeRole==="staff"&&h===data.admin){msg.textContent="Choose a different password from Admin.";return}
+ data[activeRole]=h;
+ localStorage.setItem(KEY,JSON.stringify(data));
+ msg.textContent="Your password has been changed.";
+}
+async function resetStaff(){
+ const data=getAccounts(),msg=document.getElementById("passMsg");
+ const admin=document.getElementById("adminVerify").value;
+ const next=document.getElementById("staffResetNew").value;
+ const confirm=document.getElementById("staffResetConfirm").value;
+ if(activeRole!=="admin"){msg.textContent="Admin only.";return}
+ if(await hashPassword(admin)!==data.admin){msg.textContent="Admin password is incorrect.";return}
+ if(next.length<6){msg.textContent="Password must be at least 6 characters.";return}
+ if(next!==confirm){msg.textContent="Passwords do not match.";return}
+ const h=await hashPassword(next);
+ if(h===data.admin){msg.textContent="Staff password must differ from Admin.";return}
+ data.staff=h;
+ localStorage.setItem(KEY,JSON.stringify(data));
+ msg.textContent="Staff password has been reset.";
+}
+showScreen();
+</script>
+</body>
+</html>
