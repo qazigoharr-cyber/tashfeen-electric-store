@@ -22,11 +22,12 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
 #msg{color:#c62828;font-size:14px;min-height:20px}
 #appFrame{display:none;width:100%;height:100vh;height:100dvh;border:0}
 .small{font-size:12px}
-#passwordButton{
- display:none;position:fixed;bottom:18px;right:15px;
- z-index:1000;width:auto;padding:13px 17px;
- background:#12304a;box-shadow:0 3px 12px #0004
+#passwordButton,#logoutButton{
+ display:none;position:fixed;z-index:1000;width:auto;
+ padding:11px 15px;box-shadow:0 3px 12px #0004
 }
+#passwordButton{bottom:18px;right:15px}
+#logoutButton{top:12px;right:15px;background:#b3261e}
 #settings{
  display:none;position:fixed;inset:0;z-index:2000;
  background:#0009;align-items:center;justify-content:center;padding:15px
@@ -35,7 +36,6 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
  background:white;width:100%;max-width:390px;padding:22px;
  border-radius:15px;text-align:center;max-height:90vh;overflow:auto
 }
-#settingsPanel h3{margin-top:5px}
 #settingsMsg{font-size:14px;min-height:20px;color:#c62828}
 </style>
 </head>
@@ -74,9 +74,8 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
 
 <iframe id="appFrame" title="Tashfeen Store"></iframe>
 
-<button id="passwordButton" onclick="openSettings()">
- 🔐 Password Settings
-</button>
+<button id="passwordButton" onclick="openSettings()">🔐 Password Settings</button>
+<button id="logoutButton" onclick="logoutNow()">Logout</button>
 
 <div id="settings">
  <div id="settingsPanel">
@@ -88,27 +87,16 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
   </div>
 
   <div id="staffReset" style="display:none">
-   <button class="staff" onclick="setMode('reset')">
-    Reset Staff Password
-   </button>
+   <button class="staff" onclick="setMode('reset')">Reset Staff Password</button>
   </div>
 
   <div id="changeFields" style="display:none">
    <hr>
    <h3 id="formTitle">Change Password</h3>
-
-   <input id="oldPassword" type="password"
-    placeholder="Current password">
-
-   <input id="newPassword" type="password"
-    placeholder="New password">
-
-   <input id="confirmPassword" type="password"
-    placeholder="Confirm new password">
-
-   <button class="green" onclick="saveChangedPassword()">
-    Save New Password
-   </button>
+   <input id="oldPassword" type="password" placeholder="Current password">
+   <input id="newPassword" type="password" placeholder="New password">
+   <input id="confirmPassword" type="password" placeholder="Confirm new password">
+   <button class="green" onclick="saveChangedPassword()">Save New Password</button>
   </div>
 
   <div id="settingsMsg"></div>
@@ -118,6 +106,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #bbc7d1;border-radiu
 
 <script>
 const KEY="tashfeenLoginV1";
+const SESSION_KEY="tashfeenSessionV1";
 let selectedRole="";
 let passwordMode="own";
 
@@ -128,7 +117,32 @@ async function hashPassword(p){
  .map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
+function message(t){
+ document.getElementById("msg").textContent=t;
+}
+
+function getSavedPasswords(){
+ try{return JSON.parse(localStorage.getItem(KEY)||"{}")}
+ catch(e){return {}}
+}
+
+function getSession(){
+ try{
+  const s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+  if(s && s.loggedIn===true &&
+    (s.role==="admin"||s.role==="staff")) return s;
+ }catch(e){}
+ return null;
+}
+
 function start(){
+ const session=getSession();
+
+ if(session){
+  openApp(session.role);
+  return;
+ }
+
  if(!localStorage.getItem(KEY)){
   document.getElementById("setup").style.display="block";
  }else{
@@ -176,35 +190,62 @@ function backToRoles(){
 
 async function loginNow(){
  const p=document.getElementById("password").value;
- if(!p){
-  message("Password likhein.");
-  return;
- }
+ if(!p){message("Password likhein.");return;}
 
- const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+ const saved=getSavedPasswords();
 
  if(await hashPassword(p)!==saved[selectedRole]){
   message("Password ghalat hai. Dobara koshish karein.");
   return;
  }
 
+ localStorage.setItem(SESSION_KEY,JSON.stringify({
+  role:selectedRole,
+  loggedIn:true
+ }));
+
+ openApp(selectedRole);
+}
+
+function openApp(role){
+ selectedRole=role;
+
  document.getElementById("login").style.display="none";
+ document.getElementById("passwordButton").style.display="block";
+ document.getElementById("logoutButton").style.display="block";
 
  const frame=document.getElementById("appFrame");
+ frame.style.display="block";
 
  frame.onload=function(){
-  try{
-   if(selectedRole==="staff"){
-    restrictStaff();
-   }
-  }catch(e){
-   alert("App permissions apply nahi ho sakin. Admin se rabta karein.");
+  if(selectedRole==="staff"){
+   try{restrictStaff();}
+   catch(e){alert("Staff permissions apply nahi ho sakin.");}
   }
  };
 
- frame.style.display="block";
- document.getElementById("passwordButton").style.display="block";
- frame.src="./index.html?version=password-management-1";
+ frame.src="./index.html?version=login-session-5";
+}
+
+function logoutNow(){
+ if(!confirm("Kya aap Logout karna chahte hain?"))return;
+
+ localStorage.removeItem(SESSION_KEY);
+
+ const frame=document.getElementById("appFrame");
+ frame.onload=null;
+ frame.src="about:blank";
+ frame.style.display="none";
+
+ document.getElementById("passwordButton").style.display="none";
+ document.getElementById("logoutButton").style.display="none";
+ document.getElementById("login").style.display="flex";
+
+ document.getElementById("choose").style.display="block";
+ document.getElementById("passwordBox").style.display="none";
+ document.getElementById("setup").style.display="none";
+ document.getElementById("password").value="";
+ message("Logout ho gaya.");
 }
 
 function restrictStaff(){
@@ -230,20 +271,23 @@ function restrictStaff(){
  if(typeof originalShow==="function"){
   w.show=function(id){
    if(id!=="sales")return;
+
    d.querySelectorAll("main section").forEach(section=>{
     section.classList.add("hidden");
     section.style.display="none";
    });
+
    const sales=d.getElementById("sales");
-   sales.classList.remove("hidden");
-   sales.style.display="block";
+   if(sales){
+    sales.classList.remove("hidden");
+    sales.style.display="block";
+   }
+
    if(typeof w.refresh==="function")w.refresh();
   };
  }
 
- if(typeof w.show==="function"){
-  w.show("sales");
- }
+ if(typeof w.show==="function")w.show("sales");
 }
 
 // PASSWORD MANAGEMENT
@@ -278,27 +322,21 @@ function setMode(mode){
 
  document.getElementById("changeFields").style.display="block";
  document.getElementById("settingsMsg").textContent="";
+ document.getElementById("settingsMsg").style.color="#c62828";
 
- if(mode==="own"){
-  document.getElementById("formTitle").textContent=
-   "Change My Password";
-  document.getElementById("oldPassword").placeholder=
-   "Current password";
- }else{
-  document.getElementById("formTitle").textContent=
-   "Reset Staff Password";
-  document.getElementById("oldPassword").placeholder=
-   "Enter Admin password";
- }
+ document.getElementById("formTitle").textContent=
+  mode==="own"?"Change My Password":"Reset Staff Password";
+
+ document.getElementById("oldPassword").placeholder=
+  mode==="own"?"Current password":"Enter Admin password";
 }
 
 async function saveChangedPassword(){
  const old=document.getElementById("oldPassword").value;
  const newPass=document.getElementById("newPassword").value;
  const confirm=document.getElementById("confirmPassword").value;
-
  const msg=document.getElementById("settingsMsg");
- const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+ const saved=getSavedPasswords();
 
  if(!old||!newPass||!confirm){
   msg.textContent="Tamam password fields fill karein.";
@@ -315,52 +353,42 @@ async function saveChangedPassword(){
   return;
  }
 
+ const oldHash=await hashPassword(old);
+ const newHash=await hashPassword(newPass);
+
  if(passwordMode==="own"){
-  if(await hashPassword(old)!==saved[selectedRole]){
+  if(oldHash!==saved[selectedRole]){
    msg.textContent="Current password ghalat hai.";
    return;
   }
 
-  saved[selectedRole]=await hashPassword(newPass);
-  localStorage.setItem(KEY,JSON.stringify(saved));
-
-  msg.style.color="green";
-  msg.textContent="Aapka password successfully change ho gaya.";
+  saved[selectedRole]=newHash;
  }else{
   if(selectedRole!=="admin"){
    msg.textContent="Sirf Admin Staff password reset kar sakta hai.";
    return;
   }
 
-  if(await hashPassword(old)!==saved.admin){
+  if(oldHash!==saved.admin){
    msg.textContent="Admin password ghalat hai.";
    return;
   }
 
-  if(newPass===await getPlainHash("admin")){
+  if(newHash===saved.admin){
    msg.textContent="Staff aur Admin password alag rakhein.";
    return;
   }
 
-  saved.staff=await hashPassword(newPass);
-  localStorage.setItem(KEY,JSON.stringify(saved));
-
-  msg.style.color="green";
-  msg.textContent="Staff password successfully reset ho gaya.";
+  saved.staff=newHash;
  }
+
+ localStorage.setItem(KEY,JSON.stringify(saved));
+ msg.style.color="green";
+ msg.textContent=passwordMode==="own"
+  ?"Aapka password successfully change ho gaya."
+  :"Staff password successfully reset ho gaya.";
+
  clearFields();
-}
-
-async function getPlainHash(role){
- return savedHashPlaceholder();
-}
-
-function savedHashPlaceholder(){
- return "";
-}
-
-function message(t){
- document.getElementById("msg").textContent=t;
 }
 
 start();
