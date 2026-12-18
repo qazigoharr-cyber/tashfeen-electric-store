@@ -1,9 +1,9 @@
 
-const CACHE_NAME = "tashfeen-store-v2";
+const CACHE_NAME = "tashfeen-store-v3";
 
 const FILES = [
   "./",
-  "./app.html",
+  "./App.html",
   "./index.html",
   "./manifest.json"
 ];
@@ -30,6 +30,10 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
+  const url = new URL(event.request.url);
+
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
@@ -46,4 +50,3 @@ self.addEventListener("fetch", event => {
     })
   );
 });
-
