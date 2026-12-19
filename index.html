@@ -324,16 +324,21 @@ function printPage(content){
 
       <div id="printContent">${cleanContent}</div>
 
-      <div class="owners">
-        <div class="owner" style="text-align:left">
-          <strong>Proprietor 1:</strong> ${esc(st.owner1Name||"")}<br>
-          <strong>Contact:</strong> ${esc(st.owner1Phone||"")}
-        </div>
-        <div class="owner" style="text-align:right">
-          <strong>Proprietor 2:</strong> ${esc(st.owner2Name||"")}<br>
-          <strong>Contact:</strong> ${esc(st.owner2Phone||"")}
-        </div>
-      </div>
+      
+<div style="margin:15px 0;font-size:13px">
+  <strong>Proprietor</strong>
+  <div class="owners" style="margin-top:8px">
+    <div class="owner" style="text-align:left">
+      ${esc(st.owner1Name||"")}<br>
+      ${esc(st.owner1Phone||"")}
+    </div>
+    <div class="owner" style="text-align:right">
+      ${esc(st.owner2Name||"")}<br>
+      ${esc(st.owner2Phone||"")}
+    </div>
+  </div>
+</div>
+
 
       <div class="stampArea">
         <div class="stamp">${esc(shop)}</div>
