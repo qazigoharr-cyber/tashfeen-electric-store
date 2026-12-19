@@ -2,7 +2,7 @@
   "name": "Tashfeen Electric & Electronics Store",
   "short_name": "Tashfeen Store",
   "description": "Tashfeen Electric Store Manager",
-  "start_url": "./Login.html",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f8",
