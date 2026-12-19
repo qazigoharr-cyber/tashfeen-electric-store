@@ -848,7 +848,7 @@ function renderAccounts(){
   }
 }
 
-// Professional print page with Colour and Black & White options
+
 function printPage(content){
   const w=window.open("","_blank");
   if(!w)return alert(msg(
@@ -856,86 +856,50 @@ function printPage(content){
     "پرنٹ کے لیے پاپ اپ کی اجازت دیں"
   ));
 
+  const st=db.settings||{};
+  const shop=st.name||"Tashfeen Electric & Electronics Store";
+  const phones=[st.phone1,st.phone2,st.phone3,st.phone4]
+    .filter(Boolean).map(x=>esc(x)).join(" | ");
+
+  const cleanContent=String(content).replace(
+    /<h2\b[^>]*>\s*Tashfeen Electric\s*&(?:amp;)?\s*Electronics Store\s*<\/h2>/gi,
+    ""
+  );
+
   w.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
-      <title>Tashfeen Electric - Print</title>
+      <title>${esc(shop)} - Print</title>
       <style>
         *{box-sizing:border-box}
-        body{
-          font-family:Arial,sans-serif;
-          color:#243746;
-          margin:0;
-          padding:20px;
-          background:#fff;
-        }
-        .printControls{
-          display:flex;
-          gap:10px;
-          justify-content:center;
-          flex-wrap:wrap;
-          padding:12px;
-          margin-bottom:18px;
-          background:#eef3f7;
-          border-radius:8px;
-        }
-        .printControls button{
-          border:0;
-          border-radius:6px;
-          padding:12px 18px;
-          color:white;
-          font-weight:bold;
-          cursor:pointer;
-          background:#176b87;
-        }
+        body{font-family:Arial,sans-serif;color:#243746;margin:0;padding:20px;background:#fff}
+        .printControls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px;margin-bottom:18px;background:#eef3f7;border-radius:8px}
+        .printControls button{border:0;border-radius:6px;padding:12px 18px;color:white;font-weight:bold;cursor:pointer;background:#176b87}
         .printControls .black{background:#333}
-        .printHeader{
-          text-align:center;
-          border-bottom:3px solid #176b87;
-          padding-bottom:12px;
-          margin-bottom:18px;
-        }
+        .printHeader{text-align:center;border-bottom:3px solid #176b87;padding-bottom:12px;margin-bottom:18px}
+        .printHeader h2{color:#12304a;margin:5px}
+        .printHeader p{margin:5px}
         h2{text-align:center;color:#12304a}
         h3{color:#176b87}
-        table{
-          width:100%;
-          border-collapse:collapse;
-          margin:12px 0;
-          font-size:12px;
-        }
-        th,td{
-          border:1px solid #b9c5ce;
-          padding:8px;
-          text-align:center;
-        }
-        th{
-          background:#dcecf3!important;
-          color:#12304a;
-          -webkit-print-color-adjust:exact;
-          print-color-adjust:exact;
-        }
-        .printFooter{
-          text-align:center;
-          border-top:1px solid #aaa;
-          padding-top:10px;
-          margin-top:25px;
-          font-size:12px;
-        }
+        table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
+        th,td{border:1px solid #b9c5ce;padding:8px;text-align:center}
+        th{background:#dcecf3!important;color:#12304a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .owners{display:flex;justify-content:space-between;gap:15px;margin:20px 0;font-size:13px}
+        .owner{width:50%;line-height:1.8}
+        .stampArea{display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px;gap:20px}
+        .stamp{width:105px;height:105px;border:3px solid #176b87;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:11px;font-weight:bold;color:#176b87}
+        .signature{width:160px;text-align:center;font-size:12px}
+        .signatureLine{border-top:1px solid #333;margin-bottom:6px}
+        .printFooter{text-align:center;border-top:1px solid #aaa;padding-top:10px;margin-top:25px;font-size:12px}
         @page{size:auto;margin:12mm}
         @media print{
           body{padding:0}
           .printControls{display:none!important}
-          body.colourPrint{
-            -webkit-print-color-adjust:exact;
-            print-color-adjust:exact;
-          }
-          body.bwPrint{
-            filter:grayscale(100%);
-            -webkit-filter:grayscale(100%);
-          }
+          body.colourPrint{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          body.bwPrint{filter:grayscale(100%);-webkit-filter:grayscale(100%)}
         }
         @media(max-width:600px){
           body{padding:8px}
@@ -949,14 +913,38 @@ function printPage(content){
         <button onclick="printColour()">Print in Colour</button>
         <button class="black" onclick="printBW()">Print Black &amp; White</button>
       </div>
+
       <div class="printHeader">
-        <h2>Tashfeen Electric &amp; Electronics Store</h2>
-        <p>Business Management System</p>
+        <h2>${esc(shop)}</h2>
+        <p>${esc(st.address||"")}</p>
+        <p>${phones}</p>
       </div>
-      <div id="printContent">${content}</div>
+
+      <div id="printContent">${cleanContent}</div>
+
+      <div class="owners">
+        <div class="owner" style="text-align:left">
+          <strong>Proprietor 1:</strong> ${esc(st.owner1Name||"")}<br>
+          <strong>Contact:</strong> ${esc(st.owner1Phone||"")}
+        </div>
+        <div class="owner" style="text-align:right">
+          <strong>Proprietor 2:</strong> ${esc(st.owner2Name||"")}<br>
+          <strong>Contact:</strong> ${esc(st.owner2Phone||"")}
+        </div>
+      </div>
+
+      <div class="stampArea">
+        <div class="stamp">${esc(shop)}</div>
+        <div class="signature">
+          <div class="signatureLine"></div>
+          Authorized Signature
+        </div>
+      </div>
+
       <div class="printFooter">
-        Tashfeen Electric &amp; Electronics Store
+        ${esc(st.note||"Thank you for your business")}
       </div>
+
       <script>
         function printColour(){
           document.body.className="colourPrint";
@@ -973,6 +961,7 @@ function printPage(content){
 
   w.document.close();
 }
+
 
 // Updated professional report printing
 function printAccountsReport(){
