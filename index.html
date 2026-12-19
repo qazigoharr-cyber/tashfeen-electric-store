@@ -246,6 +246,387 @@ async function cloudRestoreData(){if(!confirm("Restore cloud backup? This will r
 load();
 refresh();
 initCloud();
-</script>
+// ==========================================
+// CUSTOMER EDIT / DELETE + PAYMENT HISTORY
+// ==========================================
+
+let customerHistoryKey = "";
+
+function ensureCustomerPaymentIds(){
+  let changed = false;
+  db.payments.forEach((p,i)=>{
+    if(!p.id){
+      p.id = "CP" + (p.date||"") + "_" + i + "_" + String(p.amount||0);
+      changed = true;
+    }
+  });
+  if(changed) localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+function installCustomerTools(){
+  const section = document.getElementById("customers");
+  if(!section || document.getElementById("customerEditPanel")) return;
+
+  section.insertAdjacentHTML("beforeend", `
+    <div class="panel" id="customerEditPanel">
+      <h3 id="customerEditTitle">Edit Customer</h3>
+      <input type="hidden" id="oldCustomerName">
+      <input type="hidden" id="oldCustomerPhone">
+
+      <div class="grid">
+        <div>
+          <label>Customer Name / گاہک کا نام</label>
+          <input id="editCustomerName">
+        </div>
+        <div>
+          <label>Mobile / موبائل نمبر</label>
+          <input id="editCustomerPhone">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="green" onclick="saveCustomerEdit()">Save Changes / محفوظ کریں</button>
+        <button class="gray" onclick="cancelCustomerEdit()">Cancel / منسوخ</button>
+      </div>
+    </div>
+
+    <div class="panel" id="customerHistoryPanel">
+      <h3 id="customerHistoryTitle">Customer Payment History</h3>
+      <p id="customerHistoryName">All customer payments</p>
+      <div class="actions">
+        <button class="gray" onclick="showAllCustomerPayments()">Show All Payments / تمام ادائیگیاں</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Mobile</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="customerPaymentRows"></tbody>
+        </table>
+      </div>
+    </div>
+  `);
+
+  ensureCustomerPaymentIds();
+}
+
+function editCustomerProfile(name,phone){
+  set("oldCustomerName",name);
+  set("oldCustomerPhone",phone);
+  set("editCustomerName",name);
+  set("editCustomerPhone",phone);
+
+  document.getElementById("customerEditTitle").textContent =
+    msg("Edit Customer","گاہک کی معلومات تبدیل کریں");
+
+  document.getElementById("customerEditPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+function cancelCustomerEdit(){
+  ["oldCustomerName","oldCustomerPhone","editCustomerName","editCustomerPhone"]
+    .forEach(id=>set(id,""));
+}
+
+function saveCustomerEdit(){
+  const oldName=val("oldCustomerName");
+  const oldPhone=val("oldCustomerPhone");
+  const newName=val("editCustomerName");
+  const newPhone=val("editCustomerPhone");
+
+  if(!oldName || !newName){
+    return alert(msg("Customer name is required","گاہک کا نام ضروری ہے"));
+  }
+
+  const oldKey=customerKey(oldName,oldPhone);
+  const newKey=customerKey(newName,newPhone);
+
+  if(oldKey!==newKey){
+    const alreadyExists=getCustomerBalances().some(c=>
+      customerKey(c.name,c.phone)===newKey &&
+      customerKey(c.name,c.phone)!==oldKey
+    );
+
+    if(alreadyExists){
+      return alert(msg(
+        "Another customer already uses this mobile number.",
+        "یہ موبائل نمبر پہلے کسی دوسرے گاہک کے ساتھ موجود ہے۔"
+      ));
+    }
+  }
+
+  // Update all historical records so account history stays connected.
+  db.sales.forEach(s=>{
+    if(customerKey(s.customer,s.phone)===oldKey){
+      s.customer=newName;
+      s.phone=newPhone;
+    }
+  });
+
+  db.payments.forEach(p=>{
+    if(customerKey(p.name,p.phone)===oldKey){
+      p.name=newName;
+      p.phone=newPhone;
+    }
+  });
+
+  db.warranties.forEach(w=>{
+    if(customerKey(w.customer,w.phone)===oldKey){
+      w.customer=newName;
+      w.phone=newPhone;
+    }
+  });
+
+  db.customers.forEach(c=>{
+    if(customerKey(c.name,c.phone)===oldKey){
+      c.name=newName;
+      c.phone=newPhone;
+    }
+  });
+
+  save();
+  cancelCustomerEdit();
+  refresh();
+
+  alert(msg(
+    "Customer updated successfully. Previous bills and payments are preserved.",
+    "گاہک کی معلومات تبدیل ہوگئیں۔ پرانے بل اور ادائیگیاں محفوظ ہیں۔"
+  ));
+}
+
+function deleteCustomerProfile(name,phone){
+  const key=customerKey(name,phone);
+
+  if(!confirm(msg(
+    "Delete this customer profile? Previous bills, payments and warranty records will NOT be deleted.",
+    "کیا گاہک کا پروفائل حذف کرنا ہے؟ پرانے بل، ادائیگیاں اور وارنٹی ریکارڈ حذف نہیں ہوں گے۔"
+  ))) return;
+
+  db.customers=db.customers.filter(c=>
+    customerKey(c.name,c.phone)!==key
+  );
+
+  save();
+  refresh();
+
+  alert(msg(
+    "Customer profile deleted. Historical records are preserved.",
+    "گاہک کا پروفائل حذف ہوگیا۔ پرانا ریکارڈ محفوظ ہے۔"
+  ));
+}
+
+function viewCustomerPayments(name,phone){
+  customerHistoryKey=customerKey(name,phone);
+
+  document.getElementById("customerHistoryName").textContent =
+    name + (phone ? " | " + phone : "");
+
+  renderCustomerPayments();
+
+  document.getElementById("customerHistoryPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+function showAllCustomerPayments(){
+  customerHistoryKey="";
+  document.getElementById("customerHistoryName").textContent =
+    msg("All customer payments","تمام گاہکوں کی ادائیگیاں");
+
+  renderCustomerPayments();
+}
+
+function renderCustomerPayments(){
+  const body=document.getElementById("customerPaymentRows");
+  if(!body) return;
+
+  ensureCustomerPaymentIds();
+
+  let list=db.payments
+    .map((p,i)=>({...p,_index:i}))
+    .filter(p=>!customerHistoryKey ||
+      customerKey(p.name,p.phone)===customerHistoryKey
+    )
+    .reverse();
+
+  body.innerHTML=list.map(p=>`
+    <tr>
+      <td>${esc(p.date||"")}</td>
+      <td>${esc(p.name||"")}</td>
+      <td>${esc(p.phone||"")}</td>
+      <td>${money(p.amount)}</td>
+      <td>
+        <button onclick="editCustomerPayment('${p.id}')">
+          ${msg("Edit","ترمیم")}
+        </button>
+        <button class="red" onclick="deleteCustomerPayment('${p.id}')">
+          ${msg("Delete","حذف")}
+        </button>
+      </td>
+    </tr>
+  `).join("") || `
+    <tr>
+      <td colspan="5">
+        ${msg("No payment history found","ادائیگی کا کوئی ریکارڈ نہیں")}
+      </td>
+    </tr>
+  `;
+}
+
+function editCustomerPayment(id){
+  const p=db.payments.find(x=>x.id===id);
+  if(!p) return;
+
+  const newAmount=prompt(
+    msg("Enter updated payment amount:","نئی ادائیگی کی رقم لکھیں:"),
+    p.amount
+  );
+
+  if(newAmount===null) return;
+
+  const amount=Number(newAmount);
+  if(!Number.isFinite(amount)||amount<=0){
+    return alert(msg("Enter a valid amount","درست رقم لکھیں"));
+  }
+
+  const info=getCustomerInfo(p.name,p.phone);
+  const maximum=info.due+(Number(p.amount)||0);
+
+  if(amount>maximum){
+    return alert(msg(
+      "Payment cannot exceed the customer's outstanding due.",
+      "ادائیگی گاہک کے بقایا سے زیادہ نہیں ہوسکتی۔"
+    ));
+  }
+
+  const newDate=prompt(
+    msg("Enter payment date (YYYY-MM-DD):","ادائیگی کی تاریخ لکھیں (YYYY-MM-DD):"),
+    p.date||today()
+  );
+
+  if(newDate===null) return;
+
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(newDate)){
+    return alert(msg("Invalid date format","تاریخ کا فارمیٹ درست نہیں"));
+  }
+
+  p.amount=amount;
+  p.date=newDate;
+
+  save();
+  refresh();
+  renderCustomerPayments();
+
+  alert(msg("Payment updated successfully","ادائیگی تبدیل ہوگئی"));
+}
+
+function deleteCustomerPayment(id){
+  const index=db.payments.findIndex(p=>p.id===id);
+  if(index<0) return;
+
+  if(!confirm(msg(
+    "Delete this payment? The customer's outstanding due will increase.",
+    "کیا یہ ادائیگی حذف کرنی ہے؟ گاہک کا بقایا بڑھ جائے گا۔"
+  ))) return;
+
+  db.payments.splice(index,1);
+
+  save();
+  refresh();
+  renderCustomerPayments();
+
+  alert(msg(
+    "Payment deleted. Customer due has been recalculated.",
+    "ادائیگی حذف ہوگئی۔ گاہک کا بقایا دوبارہ شمار ہوگیا۔"
+  ));
+}
+
+// Replace the old customer payment function.
+function addPayment(){
+  const name=val("cName");
+  const phone=val("cPhone");
+  const amount=num("cAmount");
+
+  if(!name||amount<=0){
+    return alert(msg("Enter customer and amount","گاہک اور رقم لکھیں"));
+  }
+
+  const c=getCustomerBalances().find(x=>
+    customerKey(x.name,x.phone)===customerKey(name,phone)
+  );
+
+  if(!c||c.due<=0||amount>c.due){
+    return alert(msg(
+      "Check customer due and payment amount",
+      "گاہک کا بقایا اور ادائیگی چیک کریں"
+    ));
+  }
+
+  db.payments.push({
+    id:"CP"+Date.now()+Math.random().toString(16).slice(2,7),
+    date:today(),
+    name,
+    phone,
+    amount
+  });
+
+  save();
+  refresh();
+  renderCustomerPayments();
+
+  set("cAmount",0);
+
+  alert(msg("Payment saved","ادائیگی محفوظ ہوگئی"));
+}
+
+// Replace the old customer list renderer.
+function renderCustomers(){
+  const list=getCustomerBalances().filter(c=>c.due>0);
+
+  document.getElementById("customerRows").innerHTML=list.map(c=>`
+    <tr>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.phone)}</td>
+      <td>${money(c.due)}</td>
+      <td>
+        <button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
+          ${tr("printAccount")}
+        </button>
+        <button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">
+          ${tr("whatsapp")}
+        </button>
+        <button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">
+          ${tr("sms")}
+        </button>
+        <button onclick="editCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
+          ${msg("Edit","ترمیم")}
+        </button>
+        <button onclick="viewCustomerPayments('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
+          ${msg("History","تاریخ")}
+        </button>
+        <button class="red" onclick="deleteCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
+          ${msg("Delete Profile","پروفائل حذف")}
+        </button>
+      </td>
+    </tr>
+  `).join("") || `
+    <tr>
+      <td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td>
+    </tr>
+  `;
+}
+
+// Install the new customer tools.
+installCustomerTools();
+renderCustomerPayments(); </script>
 </body>
 </html>
