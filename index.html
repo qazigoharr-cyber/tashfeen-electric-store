@@ -287,7 +287,15 @@ td,th{border:1px solid #555;padding:8px;text-align:center}
 </div>
 
 <div class="owners">
-<div class="owner">
+<div class="owner" style="text-align:left">
+<strong>Proprietor 1:</strong> ${s.owner1Name||""}<br>
+<strong>Contact:</strong> ${s.owner1Phone||""}
+</div>
+<div class="owner" style="text-align:right">
+<strong>Proprietor 2:</strong> ${s.owner2Name||""}<br>
+<strong>Contact:</strong> ${s.owner2Phone||""}
+</div>
+</div>
 <strong>Proprietor:</strong> ${s.owner1Name||""}<br>
 <strong>Contact:</strong> ${s.owner1Phone||""}
 </div>
