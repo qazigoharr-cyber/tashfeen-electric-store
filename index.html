@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,48 +51,7 @@ footer{text-align:center;padding:20px}
 <div class="grid"><div><label data-t="discount">Discount</label><input id="sDiscount" type="number" value="0" oninput="renderCart()"></div><div><label data-t="received">Received</label><input id="sReceived" type="number" value="0"></div><div><label data-t="method">Payment Method</label><select id="sMethod"><option value="Cash" data-t="cash">Cash</option><option value="Bank" data-t="bank">Bank</option><option value="Online" data-t="online">Online</option><option value="Credit" data-t="credit">Credit</option></select></div></div><h3 id="cartTotal">Total: 0</h3><div class="actions"><button class="green" onclick="completeSale()" data-t="complete">Complete Sale & Save</button><button class="gray" onclick="clearCart()" data-t="clearBill">Clear Bill</button></div></div></section>
 <section id="purchase" class="hidden"><div class="panel"><h3 data-t="purchaseStock">Purchase Stock</h3><div class="grid">
 <div><label data-t="selectProduct">Select Product</label><select id="buyProduct"></select></div><div><label data-t="qty">Quantity</label><input id="buyQty" type="number" min="1"></div><div><label data-t="buy">Purchase Rate</label><input id="buyPrice" type="number" min="0"></div><div><label data-t="supplier">Supplier</label><input id="supplier"></div><div><label data-t="phone">Supplier Mobile</label><input id="supplierPhone" type="tel"></div><div><label data-t="paidNow">Payment Paid Now</label><input id="buyPaid" type="number" min="0" value="0"></div></div><div class="actions"><button class="green" onclick="addPurchase()" data-t="savePurchase">Save Purchase</button></div><p data-t="purchaseHelp">Enter the amount paid now. Remaining amount will be added to supplier due.</p></div></section>
-<section id="customers" class="hidden">
-<div class="panel">
-<h3 data-t="khata">Customer Account / Payment</h3>
-<div class="grid">
-<div><label data-t="customer">Customer Name</label><input id="cName"></div>
-<div><label data-t="phone">Mobile</label><input id="cPhone"></div>
-<div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div>
-</div>
-<div class="actions">
-<button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button>
-</div>
-<div class="tablewrap">
-<table>
-<thead><tr>
-<th data-t="customer">Customer</th>
-<th data-t="phone">Phone</th>
-<th data-t="due">Due</th>
-<th data-t="action">Action</th>
-</tr></thead>
-<tbody id="customerRows"></tbody>
-</table>
-</div>
-</div>
-
-<div class="panel" id="customerHistory" style="display:none">
-<h3 id="customerHistoryTitle">Customer History</h3>
-<div id="customerHistorySummary"></div>
-<div class="tablewrap">
-<table>
-<thead><tr>
-<th>Date</th><th>Type</th><th>Bill / Details</th>
-<th>Amount</th><th>Received / Paid</th><th>Due</th>
-</tr></thead>
-<tbody id="customerHistoryRows"></tbody>
-</table>
-</div>
-<div class="actions">
-<button onclick="closeCustomerHistory()">Close History</button>
-<button onclick="printCustomerHistory()">Print History</button>
-</div>
-</div>
-</section> class="panel"><h3 data-t="khata">Customer Account / Payment</h3><div class="grid"><div><label data-t="customer">Customer Name</label><input id="cName"></div><div><label data-t="phone">Mobile</label><input id="cPhone"></div><div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button></div><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
+<section id="customers" class="hidden"><div class="panel"><h3 data-t="khata">Customer Account / Payment</h3><div class="grid"><div><label data-t="customer">Customer Name</label><input id="cName"></div><div><label data-t="phone">Mobile</label><input id="cPhone"></div><div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button></div><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
 <section id="suppliers" class="hidden"><div class="panel"><h3 data-t="supplierPayment">Supplier Payment</h3><div class="grid"><div><label data-t="supplier">Supplier Name</label><input id="spName"></div><div><label data-t="phone">Mobile</label><input id="spPhone"></div><div><label data-t="amount">Payment Amount</label><input id="spAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addSupplierPayment()" data-t="savePayment">Save Payment</button></div></div><div class="panel"><h3 data-t="supplierAccounts">Supplier Accounts / Remaining Due</h3><div class="tablewrap"><table><thead><tr><th data-t="supplier">Supplier</th><th data-t="phone">Phone</th><th data-t="purchased">Total Purchase</th><th data-t="paid">Total Paid</th><th data-t="due">Remaining Due</th><th data-t="action">Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div><div class="panel"><h3 data-t="supplierHistory">Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="supplier">Supplier</th><th data-t="amount">Amount</th></tr></thead><tbody id="supplierPaymentRows"></tbody></table></div></div></section>
 <section id="warranties" class="hidden"><div class="panel"><h3 data-t="warrantyManagement">Warranty Management</h3><input id="wSearch" oninput="renderWarranties()" data-ph="searchWarranty" placeholder="Search warranty"><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="itemName">Product</th><th data-t="serial">Serial</th><th data-t="start">Start Date</th><th data-t="expiry">Expiry</th><th data-t="status">Status</th><th data-t="card">Card</th></tr></thead><tbody id="warrantyRows"></tbody></table></div></div></section>
 <section id="accounts" class="hidden">
@@ -148,68 +106,7 @@ function addPayment(){let name=val("cName"),phone=val("cPhone"),amount=num("cAmo
 function renderCustomers(){let list=getCustomerBalances().filter(c=>c.due>0);document.getElementById("customerRows").innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td><td><button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button><button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td></tr>`}
 function addSupplierPayment(){let name=val("spName"),phone=val("spPhone"),amount=num("spAmount");if(!name||amount<=0)return alert(msg("Enter supplier and payment amount","سپلائر کا نام اور رقم لکھیں"));let s=getSupplierBalances().find(x=>supplierKey(x.name)===supplierKey(name));if(!s||s.due<=0||amount>s.due)return alert(msg("Check supplier due and payment","سپلائر کا بقایا اور ادائیگی چیک کریں"));db.supplierPayments.push({date:today(),name,phone,amount});save();refresh();set("spAmount",0);alert(msg("Supplier payment saved","سپلائر کی ادائیگی محفوظ ہوگئی"))}
 function renderSuppliers(){let list=getSupplierBalances();document.getElementById("supplierRows").innerHTML=list.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.purchased)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="printSupplierAccount('${encodeURIComponent(s.name)}')">${tr("printAccount")}</button><button class="green" onclick="supplierMessage('${encodeURIComponent(s.name)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="supplierMessage('${encodeURIComponent(s.name)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="6">${msg("No supplier records","سپلائر کا کوئی ریکارڈ نہیں")}</td></tr>`;document.getElementById("supplierPaymentRows").innerHTML=db.supplierPayments.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.name)}</td><td>${money(p.amount)}</td></tr>`).join("")}
-function getCustomerInfo(name,phone){let sales=db.sales.filter(s=>customerKey(s.customer,s.phone)===customerKey(name,phone)),payments=db.payments.filter(p=>customerKey(p.name,p.phone)===customerKey(name,phone)),total=sales.reduce((a,s)=>a+(Number(s.due)||0),0),paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {sales,payments,total,paid,due:Math.max(0,total-paid),phone:phone||sales.find(s=>s.phone)?.phone||payments.find(p=>p.phone)?.phone||""}}function openParentPasswordSettings(){try{if(window.parent&&typeof window.parent.openSettings==="function")window.parent.openSettings();else alert("Open the app through the login page to manage passwords.")}catch(e){alert("Password settings could not be opened.")}}
-
-function showCustomerHistory(n,p){
-let name=decodeURIComponent(n),phone=decodeURIComponent(p);
-let c=getCustomerInfo(name,phone);
-let panel=document.getElementById("customerHistory");
-let billTotal=c.sales.reduce((a,x)=>a+(Number(x.total)||0),0);
-let saleReceived=c.sales.reduce((a,x)=>a+(Number(x.received)||0),0);
-document.getElementById("customerHistoryTitle").textContent="Customer History: "+name;
-document.getElementById("customerHistorySummary").innerHTML="<p>Mobile: "+esc(c.phone)+" | Total Bills: "+money(billTotal)+" | Received on Bills: "+money(saleReceived)+" | Later Payments: "+money(c.paid)+" | Remaining Due: "+money(c.due)+"</p>";
-let rows=[];
-c.sales.forEach(x=>rows.push({date:x.date||"",type:"Sale",detail:"Bill "+(x.id||""),amount:Number(x.total)||0,paid:Number(x.received)||0,due:Number(x.due)||0}));
-c.payments.forEach(x=>rows.push({date:x.date||"",type:"Payment",detail:"Customer payment",amount:Number(x.amount)||0,paid:Number(x.amount)||0,due:0}));
-rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-document.getElementById("customerHistoryRows").innerHTML=rows.map(x=>"<tr><td>"+esc(x.date)+"</td><td>"+x.type+"</td><td>"+esc(x.detail)+"</td><td>"+money(x.amount)+"</td><td>"+money(x.paid)+"</td><td>"+money(x.due)+"</td></tr>").join("")||'<tr><td colspan="6">No transaction history.</td></tr>';
-panel.style.display="block";
-panel.scrollIntoView({behavior:"smooth",block:"start"});
-}
-
-function closeCustomerHistory(){document.getElementById("customerHistory").style.display="none"}
-
-function printCustomerHistory(){
-let title=document.getElementById("customerHistoryTitle").textContent;
-let summary=document.getElementById("customerHistorySummary").innerHTML;
-let rows=document.getElementById("customerHistoryRows").innerHTML;
-if(!rows)return;
-printPage("<h2>Tashfeen Electric & Electronics Store</h2><h3>"+esc(title)+"</h3>"+summary+"<table><tr><th>Date</th><th>Type</th><th>Bill / Details</th><th>Amount</th><th>Received / Paid</th><th>Due</th></tr>"+rows+"</table>");
-}
-
-function editCustomer(n,p){
-let oldName=decodeURIComponent(n),oldPhone=decodeURIComponent(p);
-let newName=prompt("Enter customer name:",oldName);
-if(newName===null)return;
-newName=newName.trim();
-if(!newName)return alert("Customer name cannot be empty.");
-let newPhone=prompt("Enter mobile number:",oldPhone);
-if(newPhone===null)return;
-newPhone=newPhone.trim();
-let oldKey=customerKey(oldName,oldPhone);
-let sales=db.sales.filter(x=>customerKey(x.customer,x.phone)===oldKey);
-let payments=db.payments.filter(x=>customerKey(x.name,x.phone)===oldKey);
-let warranties=db.warranties.filter(x=>customerKey(x.customer,x.phone)===oldKey);
-let customers=db.customers.filter(x=>customerKey(x.name,x.phone)===oldKey);
-sales.forEach(x=>{x.customer=newName;x.phone=newPhone});
-payments.forEach(x=>{x.name=newName;x.phone=newPhone});
-warranties.forEach(x=>{x.customer=newName;x.phone=newPhone});
-customers.forEach(x=>{x.name=newName;x.phone=newPhone});
-if(!customers.length)db.customers.push({name:newName,phone:newPhone,due:0});
-save();refresh();
-alert("Customer details updated.");
-}
-
-function deleteCustomer(n,p){
-let name=decodeURIComponent(n),phone=decodeURIComponent(p);
-let key=customerKey(name,phone);
-let hasHistory=db.sales.some(x=>customerKey(x.customer,x.phone)===key)||db.payments.some(x=>customerKey(x.name,x.phone)===key)||db.warranties.some(x=>customerKey(x.customer,x.phone)===key);
-if(hasHistory)return alert("This customer has transaction or warranty history. Customer cannot be deleted.");
-if(!confirm("Delete this customer record?"))return;
-db.customers=db.customers.filter(x=>customerKey(x.name,x.phone)!==key);
-save();refresh();
-alert("Customer deleted.");
-}
+function getCustomerInfo(name,phone){let sales=db.sales.filter(s=>customerKey(s.customer,s.phone)===customerKey(name,phone)),payments=db.payments.filter(p=>customerKey(p.name,p.phone)===customerKey(name,phone)),total=sales.reduce((a,s)=>a+(Number(s.due)||0),0),paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {sales,payments,total,paid,due:Math.max(0,total-paid),phone:phone||sales.find(s=>s.phone)?.phone||payments.find(p=>p.phone)?.phone||""}}
 function getSupplierInfo(name){let purchases=db.purchases.filter(p=>supplierKey(p.supplier)===supplierKey(name)),payments=db.supplierPayments.filter(p=>supplierKey(p.name)===supplierKey(name)),total=purchases.reduce((a,p)=>a+(Number(p.total)||0),0),paid=purchases.reduce((a,p)=>a+(Number(p.paid)||0),0)+payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {purchases,payments,total,paid,due:Math.max(0,total-paid),phone:payments.find(p=>p.phone)?.phone||purchases.find(p=>p.phone)?.phone||""}}
 function customerMessage(n,p,k){let name=decodeURIComponent(n),phone=decodeURIComponent(p),c=getCustomerInfo(name,phone);sendMessage(c.phone,k,`Tashfeen Electric & Electronics Store\nCustomer Account: ${name}\nTotal Due: ${money(c.total)}\nPayments Received: ${money(c.paid)}\nRemaining Due: ${money(c.due)}`)}
 function supplierMessage(n,k){let name=decodeURIComponent(n),s=getSupplierInfo(name);sendMessage(s.phone,k,`Tashfeen Electric & Electronics Store\nSupplier Account: ${name}\nTotal Purchases: ${money(s.total)}\nTotal Paid: ${money(s.paid)}\nRemaining Due: ${money(s.due)}`)}
@@ -218,81 +115,15 @@ function printCustomerAccount(n,p){let name=decodeURIComponent(n),phone=decodeUR
 function printSupplierAccount(n){let name=decodeURIComponent(n),s=getSupplierInfo(name),rows=s.purchases.map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.total)}</td><td>${money(p.paid)}</td></tr>`).join(""),pays=s.payments.map(p=>`<tr><td>${p.date}</td><td>${money(p.amount)}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>Supplier Account: ${esc(name)}</h3><table><tr><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Paid</th></tr>${rows}</table><h3>Payments</h3><table><tr><th>Date</th><th>Amount</th></tr>${pays}</table><h2>Remaining Due: ${money(s.due)}</h2>`)}
 function renderWarranties(){let q=val("wSearch").toLowerCase();document.getElementById("warrantyRows").innerHTML=db.warranties.filter(w=>(w.customer+" "+w.phone+" "+w.product).toLowerCase().includes(q)).map(w=>`<tr><td>${esc(w.customer)}</td><td>${esc(w.phone)}</td><td>${esc(w.product)}</td><td>${esc(w.serial||"-")}</td><td>${w.start}</td><td>${w.expiry}</td><td>${w.expiry>=today()?tr("active"):tr("expired")}</td><td><button onclick="printWarranty('${w.id}')">${tr("card")}</button></td></tr>`).join("")}
 function printWarranty(id){let w=db.warranties.find(x=>x.id===id);if(!w)return;printPage(`<h2>${esc(db.settings.name||"Tashfeen Electric & Electronics Store")}</h2><h3>PRODUCT WARRANTY CARD</h3><p>Customer: ${esc(w.customer)}</p><p>Mobile: ${esc(w.phone)}</p><p>Product: ${esc(w.product)}</p><p>Model: ${esc(w.model)}</p><p>Serial: ${esc(w.serial||"-")}</p><p>Bill: ${w.bill}</p><p>Period: ${warrantyText(w.period,w.custom,w.days)}</p><p>Start: ${w.start}</p><p>Expiry: ${w.expiry}</p><p>Warranty subject to company terms and conditions.</p><p>Customer Signature: __________ Shop Stamp: __________</p>`)}
-function printBill(s){
-let st=db.settings,
-items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),
-ws=db.warranties.filter(w=>w.bill===s.id),
-contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");
-printPage(`
-<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2>
-<p>${esc(st.address||"")}</p>
-<p>${esc(contacts)}</p>
-<p>${esc(st.email||"")}</p>
-<hr>
-<h3>SALE BILL</h3>
-<p>Bill: ${s.id} | Date: ${s.date}</p>
-<p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p>
-<table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table>
-<p>Subtotal: ${money(s.subtotal)}</p>
-<p>Discount: ${money(s.discount)}</p>
-<h3>Grand Total: ${money(s.total)}</h3>
-<p>Received: ${money(s.received)} | Due: ${money(s.due)}</p>
-<h3>Warranty Details</h3>
-${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}
-<p>${esc(st.note||"Thank you for shopping!")}</p>
-<div class="stamp-sign-area">
-<div class="round-stamp">
-<strong>TASHFEEN</strong>
-<span>ELECTRIC &amp;</span>
-<span>ELECTRONICS STORE</span>
-<span class="stamp-place">DROSH • CHITRAL</span>
-</div>
-<div class="signature-line">Authorized Signature</div>
-</div>
-`)}
-function printPage(content){
-let w=window.open("","_blank");
-if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));
-w.document.write(`<html><head><meta charset="UTF-8"><title>Print</title><style>
-body{font-family:Arial;padding:20px;color:#111}
-h2,h3{text-align:center}
-table{width:100%;border-collapse:collapse}
-td,th{border:1px solid #555;padding:8px;text-align:center}
-.stamp-sign-area{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:35px;page-break-inside:avoid}
-.round-stamp{width:130px;height:130px;border:4px double #111;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:10px;font-weight:bold;line-height:1.5;transform:rotate(-7deg);flex-shrink:0}
-.round-stamp strong{font-size:15px;border-bottom:1px solid #111;padding-bottom:3px;margin-bottom:4px}
-.round-stamp .stamp-place{border-top:1px solid #111;padding-top:4px;margin-top:4px;font-size:10px}
-.signature-line{width:180px;text-align:center;border-top:1px solid #111;padding-top:7px;margin-bottom:12px;font-size:12px}
-@media print{body{padding:10px}.round-stamp{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-</style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);
-w.document.close()
-}
+function printBill(s){let st=db.settings,items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),ws=db.warranties.filter(w=>w.bill===s.id),contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");printPage(`<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2><p>${esc(st.address||"")}</p><p>${esc(contacts)}</p><p>${esc(st.email||"")}</p><hr><h3>SALE BILL</h3><p>Bill: ${s.id} | Date: ${s.date}</p><p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table><p>Subtotal: ${money(s.subtotal)}</p><p>Discount: ${money(s.discount)}</p><h3>Grand Total: ${money(s.total)}</h3><p>Received: ${money(s.received)} | Due: ${money(s.due)}</p><h3>Warranty Details</h3>${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}<p>${esc(st.note||"Thank you for shopping!")}</p>`)}
+function printPage(content){let w=window.open("","_blank");if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));w.document.write(`<html><head><meta charset="UTF-8"><title>Print</title><style>body{font-family:Arial;padding:20px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:8px;text-align:center}</style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close()}
 function renderRecords(){document.getElementById("recordRows").innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td><td><button onclick="printBill(db.sales.find(x=>x.id==='${s.id}'))">Print</button><button onclick="sendWhatsApp('${s.id}')">WhatsApp</button></td></tr>`).join("");document.getElementById("purchaseRows").innerHTML=db.purchases.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td>${money(p.total)}</td><td>${esc(p.supplier||"")}</td><td>${money(p.paid||0)}</td><td>${money(p.due??(p.total-(p.paid||0)))}</td></tr>`).join("")}
 function sendWhatsApp(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let p=cleanPhone(s.phone);if(p.startsWith("0"))p="92"+p.slice(1);let t=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;if(!p)return alert(t);window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
 function updateEntryCategories(){let type=val("entryType"),el=document.getElementById("entryCategory"),cats=type==="expense"?["rent","electricity","labour","transport","repair","otherExpense"]:["otherIncomeCategory"];el.innerHTML=cats.map(k=>`<option value="${k}">${tr(k)}</option>`).join("")}
 function addEntry(){let date=val("entryDate")||today(),type=val("entryType"),category=val("entryCategory"),amount=num("entryAmount"),note=val("entryNote");if(!date||amount<=0)return alert(msg("Enter a valid date and amount","درست تاریخ اور رقم لکھیں"));db.entries=db.entries||[];db.entries.push({id:"E"+Date.now(),date,type,category,amount,note});save();renderAccounts();set("entryAmount","");set("entryNote","");alert(msg("Entry saved","اندراج محفوظ ہوگیا"))}
 function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
-function getAccountReport(){
-let period=val("reportPeriod")||"day",range=reportRange(),
-sales=db.sales.filter(x=>inReportRange(x.date,range,period)),
-payments=db.payments.filter(x=>inReportRange(x.date,range,period)),
-purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),
-supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),
-entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));
-let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),
-received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),
-credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),
-recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),
-purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),
-supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),
-expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),
-otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),
-cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),
-gross=revenue-cogs,
-net=gross+otherIncome-expense;
-return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}
-}
+function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
 function renderAccounts(){if(!document.getElementById("reportSummary"))return;let r=getAccountReport(),cards=[["salesRevenue",r.revenue],["cashAtSale",r.received],["creditSales",r.credit],["oldDueRecovery",r.recovery],["otherIncome",r.otherIncome],["cashIn",r.cashIn],["purchasesTotal",r.purchaseTotal],["supplierPaymentsTotal",r.supplierPaid],["totalExpenses",r.expense],["costOfGoods",r.cogs],["grossProfit",r.gross],["netProfit",r.net]];document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`).join("");document.getElementById("entryRows").innerHTML=(db.entries||[]).slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td><td>${tr(x.category)||esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note||"")}</td></tr>`).join("")||`<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`}
 function printAccountsReport(){let r=getAccountReport(),title=r.period==="day"?"Daily":r.period==="month"?"Monthly":"Yearly",rows=[["Sales Revenue",r.revenue],["Received at Sale",r.received],["Credit Sales",r.credit],["Old Due Recovery",r.recovery],["Other Income",r.otherIncome],["Cash Collected",r.cashIn],["Purchases",r.purchaseTotal],["Supplier Payments",r.supplierPaid],["Expenses",r.expense],["Cost of Goods Sold",r.cogs],["Gross Profit",r.gross],["Net Profit",r.net]].map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>${title} Business Report</h3><p>Period: ${esc(r.range)}</p><table><tr><th>Particulars</th><th>Amount</th></tr>${rows}</table><p>Note: Old due recovery is shown separately and is not counted again as sales revenue. Supplier payments are cash flow, not an additional expense in profit calculation.</p>`)}
 function refresh(){dashboard();renderProducts();renderCart();renderCustomers();renderSuppliers();renderWarranties();renderRecords();loadSettings();fillSelects();if(document.getElementById("entryDate")&&!val("entryDate"))set("entryDate",today());if(document.getElementById("reportDate")&&!val("reportDate"))set("reportDate",today());updateEntryCategories();renderAccounts()}
