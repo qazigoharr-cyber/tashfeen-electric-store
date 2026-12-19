@@ -148,7 +148,68 @@ function addPayment(){let name=val("cName"),phone=val("cPhone"),amount=num("cAmo
 function renderCustomers(){let list=getCustomerBalances().filter(c=>c.due>0);document.getElementById("customerRows").innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td><td><button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button><button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td></tr>`}
 function addSupplierPayment(){let name=val("spName"),phone=val("spPhone"),amount=num("spAmount");if(!name||amount<=0)return alert(msg("Enter supplier and payment amount","سپلائر کا نام اور رقم لکھیں"));let s=getSupplierBalances().find(x=>supplierKey(x.name)===supplierKey(name));if(!s||s.due<=0||amount>s.due)return alert(msg("Check supplier due and payment","سپلائر کا بقایا اور ادائیگی چیک کریں"));db.supplierPayments.push({date:today(),name,phone,amount});save();refresh();set("spAmount",0);alert(msg("Supplier payment saved","سپلائر کی ادائیگی محفوظ ہوگئی"))}
 function renderSuppliers(){let list=getSupplierBalances();document.getElementById("supplierRows").innerHTML=list.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${money(s.purchased)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="printSupplierAccount('${encodeURIComponent(s.name)}')">${tr("printAccount")}</button><button class="green" onclick="supplierMessage('${encodeURIComponent(s.name)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="supplierMessage('${encodeURIComponent(s.name)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="6">${msg("No supplier records","سپلائر کا کوئی ریکارڈ نہیں")}</td></tr>`;document.getElementById("supplierPaymentRows").innerHTML=db.supplierPayments.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.name)}</td><td>${money(p.amount)}</td></tr>`).join("")}
-function getCustomerInfo(name,phone){let sales=db.sales.filter(s=>customerKey(s.customer,s.phone)===customerKey(name,phone)),payments=db.payments.filter(p=>customerKey(p.name,p.phone)===customerKey(name,phone)),total=sales.reduce((a,s)=>a+(Number(s.due)||0),0),paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {sales,payments,total,paid,due:Math.max(0,total-paid),phone:phone||sales.find(s=>s.phone)?.phone||payments.find(p=>p.phone)?.phone||""}}
+function getCustomerInfo(name,phone){let sales=db.sales.filter(s=>customerKey(s.customer,s.phone)===customerKey(name,phone)),payments=db.payments.filter(p=>customerKey(p.name,p.phone)===customerKey(name,phone)),total=sales.reduce((a,s)=>a+(Number(s.due)||0),0),paid=payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {sales,payments,total,paid,due:Math.max(0,total-paid),phone:phone||sales.find(s=>s.phone)?.phone||payments.find(p=>p.phone)?.phone||""}}function openParentPasswordSettings(){try{if(window.parent&&typeof window.parent.openSettings==="function")window.parent.openSettings();else alert("Open the app through the login page to manage passwords.")}catch(e){alert("Password settings could not be opened.")}}
+
+function showCustomerHistory(n,p){
+let name=decodeURIComponent(n),phone=decodeURIComponent(p);
+let c=getCustomerInfo(name,phone);
+let panel=document.getElementById("customerHistory");
+let billTotal=c.sales.reduce((a,x)=>a+(Number(x.total)||0),0);
+let saleReceived=c.sales.reduce((a,x)=>a+(Number(x.received)||0),0);
+document.getElementById("customerHistoryTitle").textContent="Customer History: "+name;
+document.getElementById("customerHistorySummary").innerHTML="<p>Mobile: "+esc(c.phone)+" | Total Bills: "+money(billTotal)+" | Received on Bills: "+money(saleReceived)+" | Later Payments: "+money(c.paid)+" | Remaining Due: "+money(c.due)+"</p>";
+let rows=[];
+c.sales.forEach(x=>rows.push({date:x.date||"",type:"Sale",detail:"Bill "+(x.id||""),amount:Number(x.total)||0,paid:Number(x.received)||0,due:Number(x.due)||0}));
+c.payments.forEach(x=>rows.push({date:x.date||"",type:"Payment",detail:"Customer payment",amount:Number(x.amount)||0,paid:Number(x.amount)||0,due:0}));
+rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+document.getElementById("customerHistoryRows").innerHTML=rows.map(x=>"<tr><td>"+esc(x.date)+"</td><td>"+x.type+"</td><td>"+esc(x.detail)+"</td><td>"+money(x.amount)+"</td><td>"+money(x.paid)+"</td><td>"+money(x.due)+"</td></tr>").join("")||'<tr><td colspan="6">No transaction history.</td></tr>';
+panel.style.display="block";
+panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function closeCustomerHistory(){document.getElementById("customerHistory").style.display="none"}
+
+function printCustomerHistory(){
+let title=document.getElementById("customerHistoryTitle").textContent;
+let summary=document.getElementById("customerHistorySummary").innerHTML;
+let rows=document.getElementById("customerHistoryRows").innerHTML;
+if(!rows)return;
+printPage("<h2>Tashfeen Electric & Electronics Store</h2><h3>"+esc(title)+"</h3>"+summary+"<table><tr><th>Date</th><th>Type</th><th>Bill / Details</th><th>Amount</th><th>Received / Paid</th><th>Due</th></tr>"+rows+"</table>");
+}
+
+function editCustomer(n,p){
+let oldName=decodeURIComponent(n),oldPhone=decodeURIComponent(p);
+let newName=prompt("Enter customer name:",oldName);
+if(newName===null)return;
+newName=newName.trim();
+if(!newName)return alert("Customer name cannot be empty.");
+let newPhone=prompt("Enter mobile number:",oldPhone);
+if(newPhone===null)return;
+newPhone=newPhone.trim();
+let oldKey=customerKey(oldName,oldPhone);
+let sales=db.sales.filter(x=>customerKey(x.customer,x.phone)===oldKey);
+let payments=db.payments.filter(x=>customerKey(x.name,x.phone)===oldKey);
+let warranties=db.warranties.filter(x=>customerKey(x.customer,x.phone)===oldKey);
+let customers=db.customers.filter(x=>customerKey(x.name,x.phone)===oldKey);
+sales.forEach(x=>{x.customer=newName;x.phone=newPhone});
+payments.forEach(x=>{x.name=newName;x.phone=newPhone});
+warranties.forEach(x=>{x.customer=newName;x.phone=newPhone});
+customers.forEach(x=>{x.name=newName;x.phone=newPhone});
+if(!customers.length)db.customers.push({name:newName,phone:newPhone,due:0});
+save();refresh();
+alert("Customer details updated.");
+}
+
+function deleteCustomer(n,p){
+let name=decodeURIComponent(n),phone=decodeURIComponent(p);
+let key=customerKey(name,phone);
+let hasHistory=db.sales.some(x=>customerKey(x.customer,x.phone)===key)||db.payments.some(x=>customerKey(x.name,x.phone)===key)||db.warranties.some(x=>customerKey(x.customer,x.phone)===key);
+if(hasHistory)return alert("This customer has transaction or warranty history. Customer cannot be deleted.");
+if(!confirm("Delete this customer record?"))return;
+db.customers=db.customers.filter(x=>customerKey(x.name,x.phone)!==key);
+save();refresh();
+alert("Customer deleted.");
+}
 function getSupplierInfo(name){let purchases=db.purchases.filter(p=>supplierKey(p.supplier)===supplierKey(name)),payments=db.supplierPayments.filter(p=>supplierKey(p.name)===supplierKey(name)),total=purchases.reduce((a,p)=>a+(Number(p.total)||0),0),paid=purchases.reduce((a,p)=>a+(Number(p.paid)||0),0)+payments.reduce((a,p)=>a+(Number(p.amount)||0),0);return {purchases,payments,total,paid,due:Math.max(0,total-paid),phone:payments.find(p=>p.phone)?.phone||purchases.find(p=>p.phone)?.phone||""}}
 function customerMessage(n,p,k){let name=decodeURIComponent(n),phone=decodeURIComponent(p),c=getCustomerInfo(name,phone);sendMessage(c.phone,k,`Tashfeen Electric & Electronics Store\nCustomer Account: ${name}\nTotal Due: ${money(c.total)}\nPayments Received: ${money(c.paid)}\nRemaining Due: ${money(c.due)}`)}
 function supplierMessage(n,k){let name=decodeURIComponent(n),s=getSupplierInfo(name);sendMessage(s.phone,k,`Tashfeen Electric & Electronics Store\nSupplier Account: ${name}\nTotal Purchases: ${money(s.total)}\nTotal Paid: ${money(s.paid)}\nRemaining Due: ${money(s.due)}`)}
