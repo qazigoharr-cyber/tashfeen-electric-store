@@ -35,7 +35,18 @@ footer{text-align:center;padding:20px}
 <body>
 <header><h2>Tashfeen Electric & Electronics Store</h2><small id="subtitle">Business Management System</small></header>
 <nav class="noprint">
-<button onclick="show('dashboard')" data-t="dashboard">Dashboard</button><button onclick="show('products')" data-t="products">Products</button><button onclick="show('sales')" data-t="sales">Sale / Bill</button><button onclick="show('purchase')" data-t="purchase">Purchase</button><button onclick="show('customers')" data-t="customers">Customers</button><button onclick="show('suppliers')" data-t="suppliers">Suppliers</button><button onclick="show('warranties')" data-t="warranties">Warranty</button><button onclick="show('records')" data-t="records">Records</button><button onclick="show('accounts')" data-t="accounts">Income & Expense</button><button onclick="show('settings')" data-t="settings">Settings</button><button onclick="toggleLang()" id="langButton">اردو</button>
+<button onclick="show('dashboard')" data-t="dashboard">Dashboard</button>
+<button onclick="show('products')" data-t="products">Products</button>
+<button onclick="show('sales')" data-t="sales">Sale / Bill</button>
+<button onclick="show('purchase')" data-t="purchase">Purchase</button>
+<button onclick="show('customers')" data-t="customers">Customers</button>
+<button onclick="show('suppliers')" data-t="suppliers">Suppliers</button>
+<button onclick="show('warranties')" data-t="warranties">Warranty</button>
+<button onclick="show('records')" data-t="records">Records</button>
+<button onclick="show('accounts')" data-t="accounts">Income & Expense</button>
+<button onclick="show('accounts')" data-t="reportsNav">Reports</button>
+<button onclick="show('settings')" data-t="settings">Settings</button>
+<button onclick="toggleLang()" id="langButton">اردو</button>
 </nav>
 <main>
 <section id="dashboard"><div class="panel"><h3 data-t="dashboard">Dashboard</h3><div class="grid">
@@ -79,20 +90,14 @@ footer{text-align:center;padding:20px}
 <section id="records" class="hidden"><div class="panel"><h3 data-t="salesRecords">Sales Records</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="bill">Bill</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="received">Received</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="recordRows"></tbody></table></div></div><div class="panel"><h3 data-t="purchaseRecords">Purchase Records</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="itemName">Product</th><th data-t="qty">Qty</th><th data-t="buy">Rate</th><th data-t="total">Total</th><th data-t="supplier">Supplier</th><th data-t="paid">Paid</th><th data-t="due">Due</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div></section>
 
 <section id="settings" class="hidden">
-
 <div class="panel" id="passwordSettingsPanel">
 <h3>Password Management</h3>
 <p>Admin apna password change aur Staff ka password reset kar sakta hai. Staff sirf apna password change kar sakta hai.</p>
-<div class="actions">
-<button class="green" onclick="openPasswordManagement()">🔐 Open Password Management</button>
+<div class="actions"><button class="green" onclick="openPasswordManagement()">🔐 Open Password Management</button></div>
 </div>
-</div>
-
 <div class="panel"><h3 data-t="shopSettings">Shop Settings</h3><div class="grid">
 <div><label data-t="shopName">Shop Name</label><input id="shopName"></div><div><label data-t="address">Address</label><input id="shopAddress"></div><div><label data-t="phone1">Phone 1</label><input id="shopPhone1"></div><div><label data-t="phone2">Phone 2</label><input id="shopPhone2"></div><div><label data-t="phone3">Phone 3</label><input id="shopPhone3"></div><div><label data-t="phone4">Phone 4</label><input id="shopPhone4"></div><div><label data-t="email">Email</label><input id="shopEmail"></div><div><label data-t="note">Footer Note</label><input id="shopNote"></div></div><div class="actions"><button class="green" onclick="saveSettings()" data-t="saveSettings">Save Settings</button></div></div>
-
 <div class="panel"><h3 data-t="backup">Backup & Restore</h3><div class="actions"><button onclick="backup()" data-t="download">Download Backup</button><button onclick="document.getElementById('restoreFile').click()" data-t="restore">Restore Backup</button><input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)"><button class="gray" onclick="window.print()" data-t="print">Print</button></div></div>
-
 <div class="panel" id="cloudPanel"><h3>Secure Cloud Backup (Admin)</h3><p id="cloudStatus">Cloud backup checks your signed-in Admin account. Local backup remains available.</p><div class="actions"><button class="green" id="cloudUpload" onclick="cloudBackup()">Upload Backup to Cloud</button><button id="cloudRestore" onclick="cloudRestoreData()">Restore from Cloud</button></div><small>Manual backup/restore only. This is not automatic live sync. Cloud restore replaces local app data.</small></div>
 </section>
 </main>
@@ -106,8 +111,8 @@ footer{text-align:center;padding:20px}
 const KEY="tashfeenBusinessV1";
 
 const T={
-en:{dashboard:"Dashboard",products:"Products",sales:"Sale / Bill",purchase:"Purchase",customers:"Customers",suppliers:"Suppliers",warranties:"Warranty",records:"Records",settings:"Settings",totalProducts:"Total Products",stockQty:"Stock Quantity",purchaseValue:"Purchase Value",stockSaleValue:"Stock Sale Value",totalSales:"Total Sales",customerDue:"Customer Due",supplierDue:"Supplier Due",activeWarranty:"Active Warranties",lowStock:"Low Stock Items",lowStockAlert:"Low Stock Alert",addProduct:"Add / Update Product",itemName:"Item Name",model:"Company / Model",buy:"Purchase Price",sell:"Sale Price",qty:"Quantity",minimum:"Low Stock Alert",warranty:"Warranty Period",none:"No Warranty",six:"6 Months",year:"1 Year",two:"2 Years",three:"3 Years",custom:"Custom Days",customDays:"Custom Warranty Days",save:"Save Product",clear:"Clear",allProducts:"All Products",action:"Action",searchProduct:"Search product...",newSale:"New Sale / Bill",customer:"Customer Name",phone:"Mobile Number",selectProduct:"Select Product",addBill:"Add to Bill",total:"Total",discount:"Discount",received:"Received Amount",method:"Payment Method",cash:"Cash",bank:"Bank",online:"Online",credit:"Credit",complete:"Complete Sale & Save",clearBill:"Clear Bill",purchaseStock:"Purchase Stock",supplier:"Supplier Name",savePurchase:"Save Purchase",khata:"Customer Account / Payment",amount:"Amount",savePayment:"Save Payment",due:"Due",paidNow:"Payment Paid Now",purchaseHelp:"Enter the amount paid now. Remaining amount will be added to supplier due.",supplierPayment:"Supplier Payment",supplierAccounts:"Supplier Accounts / Remaining Due",purchased:"Total Purchase",paid:"Total Paid",supplierHistory:"Supplier Payment History",warrantyManagement:"Warranty Management",searchWarranty:"Search customer or product...",serial:"Serial Number",start:"Start Date",expiry:"Expiry Date",status:"Status",card:"Print Card",active:"Active",expired:"Expired",salesRecords:"Sales Records",purchaseRecords:"Purchase Records",date:"Date",bill:"Bill",shopSettings:"Shop Settings",shopName:"Shop Name",address:"Address",phone1:"Contact Number 1",phone2:"Contact Number 2",phone3:"Contact Number 3",phone4:"Contact Number 4",email:"Email",note:"Bill Footer Note",saveSettings:"Save Settings",backup:"Backup & Restore",download:"Download Backup",restore:"Restore Backup",print:"Print",printAccount:"Print Account",whatsapp:"WhatsApp",sms:"SMS",purchases:"Purchases",payments:"Payments",remaining:"Remaining Due",noPhone:"Mobile number not available. Please add mobile number first.",accounts:"Income & Expense",addEntry:"Add Income / Expense",entryDate:"Date",entryType:"Type",expense:"Expense",otherIncome:"Other Income",entryCategory:"Category",entryNote:"Details / Note",saveEntry:"Save Entry",reports:"Daily / Monthly / Yearly Report",reportPeriod:"Report Period",daily:"Daily",monthly:"Monthly",yearly:"Yearly",selectDate:"Select Date",printReport:"Print Report",entryHistory:"Income / Expense History",rent:"Rent",electricity:"Electricity",labour:"Labour",transport:"Transport",repair:"Repair",otherExpense:"Other Expense",otherIncomeCategory:"Other Income",salesRevenue:"Sales Revenue",cashAtSale:"Received at Sale",creditSales:"Credit Sales",oldDueRecovery:"Old Due Recovery",purchasesTotal:"Purchases",supplierPaymentsTotal:"Supplier Payments",totalExpenses:"Expenses",costOfGoods:"Cost of Goods Sold",grossProfit:"Gross Profit",netProfit:"Net Profit",cashIn:"Cash Collected"},
-ur:{dashboard:"ڈیش بورڈ",products:"سامان",sales:"فروخت / بل",purchase:"خریداری",customers:"گاہک",suppliers:"سپلائر",warranties:"وارنٹی",records:"ریکارڈ",settings:"ترتیبات",totalProducts:"کل اشیاء",stockQty:"کل اسٹاک",purchaseValue:"خریداری کی مالیت",stockSaleValue:"اسٹاک کی فروخت مالیت",totalSales:"کل فروخت",customerDue:"گاہکوں کا بقایا",supplierDue:"سپلائر کا بقایا",activeWarranty:"جاری وارنٹیاں",lowStock:"کم اسٹاک والی اشیاء",lowStockAlert:"کم اسٹاک کی اطلاع",addProduct:"نیا سامان شامل کریں / تبدیل کریں",itemName:"سامان کا نام",model:"کمپنی / ماڈل",buy:"خرید قیمت",sell:"فروخت قیمت",qty:"تعداد",minimum:"کم اسٹاک کی حد",warranty:"وارنٹی کی مدت",none:"وارنٹی نہیں",six:"6 ماہ",year:"1 سال",two:"2 سال",three:"3 سال",custom:"اپنی مدت",customDays:"وارنٹی کے دن",save:"سامان محفوظ کریں",clear:"صاف کریں",allProducts:"تمام سامان",action:"عمل",searchProduct:"سامان تلاش کریں...",newSale:"نئی فروخت / بل",customer:"گاہک کا نام",phone:"موبائل نمبر",selectProduct:"سامان منتخب کریں",addBill:"بل میں شامل کریں",total:"کل رقم",discount:"رعایت",received:"وصول شدہ رقم",method:"ادائیگی کا طریقہ",cash:"نقد",bank:"بینک",online:"آن لائن",credit:"ادھار",complete:"فروخت مکمل اور محفوظ کریں",clearBill:"بل صاف کریں",purchaseStock:"اسٹاک خریداری",supplier:"سپلائر کا نام",savePurchase:"خریداری محفوظ کریں",khata:"گاہک کا کھاتہ / ادائیگی",amount:"رقم",savePayment:"ادائیگی محفوظ کریں",due:"بقایا",paidNow:"ابھی ادا کی گئی رقم",purchaseHelp:"ابھی ادا کی گئی رقم لکھیں۔ باقی رقم سپلائر کے کھاتے میں شامل ہوگی۔",supplierPayment:"سپلائر کو ادائیگی",supplierAccounts:"سپلائر کا کھاتہ / باقی رقم",purchased:"کل خریداری",paid:"کل ادا شدہ",supplierHistory:"سپلائر ادائیگی کا ریکارڈ",warrantyManagement:"وارنٹی کا انتظام",searchWarranty:"گاہک یا سامان تلاش کریں...",serial:"سیریل نمبر",start:"شروع ہونے کی تاریخ",expiry:"ختم ہونے کی تاریخ",status:"حیثیت",card:"کارڈ پرنٹ",active:"جاری",expired:"ختم",salesRecords:"فروخت کا ریکارڈ",purchaseRecords:"خریداری کا ریکارڈ",date:"تاریخ",bill:"بل",shopSettings:"دکان کی ترتیبات",shopName:"دکان کا نام",address:"پتہ",phone1:"فون نمبر 1",phone2:"فون نمبر 2",phone3:"فون نمبر 3",phone4:"فون نمبر 4",email:"ای میل",note:"بل کے نیچے نوٹ",saveSettings:"ترتیبات محفوظ کریں",backup:"بیک اپ اور بحالی",download:"بیک اپ ڈاؤن لوڈ",restore:"بیک اپ بحال کریں",print:"پرنٹ",printAccount:"کھاتہ پرنٹ",whatsapp:"واٹس ایپ",sms:"ایس ایم ایس",purchases:"خریداری",payments:"ادائیگیاں",remaining:"باقی رقم",noPhone:"موبائل نمبر موجود نہیں۔ پہلے موبائل نمبر شامل کریں۔",accounts:"آمدنی اور اخراجات",addEntry:"آمدنی / خرچ شامل کریں",entryDate:"تاریخ",entryType:"قسم",expense:"خرچ",otherIncome:"دیگر آمدنی",entryCategory:"مد",entryNote:"تفصیل / نوٹ",saveEntry:"محفوظ کریں",reports:"روزانہ / ماہانہ / سالانہ رپورٹ",reportPeriod:"رپورٹ کی مدت",daily:"روزانہ",monthly:"ماہانہ",yearly:"سالانہ",selectDate:"تاریخ منتخب کریں",printReport:"رپورٹ پرنٹ کریں",entryHistory:"آمدنی / خرچ کا ریکارڈ",rent:"دکان کا کرایہ",electricity:"بجلی",labour:"مزدوری",transport:"ٹرانسپورٹ",repair:"مرمت",otherExpense:"دیگر خرچ",otherIncomeCategory:"دیگر آمدنی",salesRevenue:"کل فروخت",cashAtSale:"فروخت پر وصول رقم",creditSales:"ادھار فروخت",oldDueRecovery:"پرانے ادھار کی وصولی",purchasesTotal:"کل خریداری",supplierPaymentsTotal:"سپلائر کو ادائیگی",totalExpenses:"کل اخراجات",costOfGoods:"فروخت شدہ مال کی لاگت",grossProfit:"مجموعی منافع",netProfit:"خالص منافع",cashIn:"کل وصولی"}};
+en:{dashboard:"Dashboard",products:"Products",sales:"Sale / Bill",purchase:"Purchase",customers:"Customers",suppliers:"Suppliers",warranties:"Warranty",records:"Records",settings:"Settings",accounts:"Income & Expense",reportsNav:"Reports",totalProducts:"Total Products",stockQty:"Stock Quantity",purchaseValue:"Purchase Value",stockSaleValue:"Stock Sale Value",totalSales:"Total Sales",customerDue:"Customer Due",supplierDue:"Supplier Due",activeWarranty:"Active Warranties",lowStock:"Low Stock Items",lowStockAlert:"Low Stock Alert",addProduct:"Add / Update Product",itemName:"Item Name",model:"Company / Model",buy:"Purchase Price",sell:"Sale Price",qty:"Quantity",minimum:"Low Stock Alert",warranty:"Warranty Period",none:"No Warranty",six:"6 Months",year:"1 Year",two:"2 Years",three:"3 Years",custom:"Custom Days",customDays:"Custom Warranty Days",save:"Save Product",clear:"Clear",allProducts:"All Products",action:"Action",searchProduct:"Search product...",newSale:"New Sale / Bill",customer:"Customer Name",phone:"Mobile Number",selectProduct:"Select Product",addBill:"Add to Bill",total:"Total",discount:"Discount",received:"Received Amount",method:"Payment Method",cash:"Cash",bank:"Bank",online:"Online",credit:"Credit",complete:"Complete Sale & Save",clearBill:"Clear Bill",purchaseStock:"Purchase Stock",supplier:"Supplier Name",savePurchase:"Save Purchase",khata:"Customer Account / Payment",amount:"Amount",savePayment:"Save Payment",due:"Due",paidNow:"Payment Paid Now",purchaseHelp:"Enter the amount paid now. Remaining amount will be added to supplier due.",supplierPayment:"Supplier Payment",supplierAccounts:"Supplier Accounts / Remaining Due",purchased:"Total Purchase",paid:"Total Paid",supplierHistory:"Supplier Payment History",warrantyManagement:"Warranty Management",searchWarranty:"Search customer or product...",serial:"Serial Number",start:"Start Date",expiry:"Expiry Date",status:"Status",card:"Print Card",active:"Active",expired:"Expired",salesRecords:"Sales Records",purchaseRecords:"Purchase Records",date:"Date",bill:"Bill",shopSettings:"Shop Settings",shopName:"Shop Name",address:"Address",phone1:"Contact Number 1",phone2:"Contact Number 2",phone3:"Contact Number 3",phone4:"Contact Number 4",email:"Email",note:"Bill Footer Note",saveSettings:"Save Settings",backup:"Backup & Restore",download:"Download Backup",restore:"Restore Backup",print:"Print",printAccount:"Print Account",whatsapp:"WhatsApp",sms:"SMS",purchases:"Purchases",payments:"Payments",remaining:"Remaining Due",noPhone:"Mobile number not available. Please add mobile number first.",addEntry:"Add Income / Expense",entryDate:"Date",entryType:"Type",expense:"Expense",otherIncome:"Other Income",entryCategory:"Category",entryNote:"Details / Note",saveEntry:"Save Entry",reports:"Daily / Monthly / Yearly Report",reportPeriod:"Report Period",daily:"Daily",monthly:"Monthly",yearly:"Yearly",selectDate:"Select Date",printReport:"Print Report",entryHistory:"Income / Expense History",rent:"Rent",electricity:"Electricity",labour:"Labour",transport:"Transport",repair:"Repair",otherExpense:"Other Expense",otherIncomeCategory:"Other Income",salesRevenue:"Sales Revenue",cashAtSale:"Received at Sale",creditSales:"Credit Sales",oldDueRecovery:"Old Due Recovery",purchasesTotal:"Purchases",supplierPaymentsTotal:"Supplier Payments",totalExpenses:"Expenses",costOfGoods:"Cost of Goods Sold",grossProfit:"Gross Profit",netProfit:"Net Profit",cashIn:"Cash Collected"},
+ur:{dashboard:"ڈیش بورڈ",products:"سامان",sales:"فروخت / بل",purchase:"خریداری",customers:"گاہک",suppliers:"سپلائر",warranties:"وارنٹی",records:"ریکارڈ",settings:"ترتیبات",accounts:"آمدنی اور اخراجات",reportsNav:"رپورٹس",totalProducts:"کل اشیاء",stockQty:"کل اسٹاک",purchaseValue:"خریداری کی مالیت",stockSaleValue:"اسٹاک کی فروخت مالیت",totalSales:"کل فروخت",customerDue:"گاہکوں کا بقایا",supplierDue:"سپلائر کا بقایا",activeWarranty:"جاری وارنٹیاں",lowStock:"کم اسٹاک والی اشیاء",lowStockAlert:"کم اسٹاک کی اطلاع",addProduct:"نیا سامان شامل کریں / تبدیل کریں",itemName:"سامان کا نام",model:"کمپنی / ماڈل",buy:"خرید قیمت",sell:"فروخت قیمت",qty:"تعداد",minimum:"کم اسٹاک کی حد",warranty:"وارنٹی کی مدت",none:"وارنٹی نہیں",six:"6 ماہ",year:"1 سال",two:"2 سال",three:"3 سال",custom:"اپنی مدت",customDays:"وارنٹی کے دن",save:"سامان محفوظ کریں",clear:"صاف کریں",allProducts:"تمام سامان",action:"عمل",searchProduct:"سامان تلاش کریں...",newSale:"نئی فروخت / بل",customer:"گاہک کا نام",phone:"موبائل نمبر",selectProduct:"سامان منتخب کریں",addBill:"بل میں شامل کریں",total:"کل رقم",discount:"رعایت",received:"وصول شدہ رقم",method:"ادائیگی کا طریقہ",cash:"نقد",bank:"بینک",online:"آن لائن",credit:"ادھار",complete:"فروخت مکمل اور محفوظ کریں",clearBill:"بل صاف کریں",purchaseStock:"اسٹاک خریداری",supplier:"سپلائر کا نام",savePurchase:"خریداری محفوظ کریں",khata:"گاہک کا کھاتہ / ادائیگی",amount:"رقم",savePayment:"ادائیگی محفوظ کریں",due:"بقایا",paidNow:"ابھی ادا کی گئی رقم",purchaseHelp:"ابھی ادا کی گئی رقم لکھیں۔ باقی رقم سپلائر کے کھاتے میں شامل ہوگی۔",supplierPayment:"سپلائر کو ادائیگی",supplierAccounts:"سپلائر کا کھاتہ / باقی رقم",purchased:"کل خریداری",paid:"کل ادا شدہ",supplierHistory:"سپلائر ادائیگی کا ریکارڈ",warrantyManagement:"وارنٹی کا انتظام",searchWarranty:"گاہک یا سامان تلاش کریں...",serial:"سیریل نمبر",start:"شروع ہونے کی تاریخ",expiry:"ختم ہونے کی تاریخ",status:"حیثیت",card:"کارڈ پرنٹ",active:"جاری",expired:"ختم",salesRecords:"فروخت کا ریکارڈ",purchaseRecords:"خریداری کا ریکارڈ",date:"تاریخ",bill:"بل",shopSettings:"دکان کی ترتیبات",shopName:"دکان کا نام",address:"پتہ",phone1:"فون نمبر 1",phone2:"فون نمبر 2",phone3:"فون نمبر 3",phone4:"فون نمبر 4",email:"ای میل",note:"بل کے نیچے نوٹ",saveSettings:"ترتیبات محفوظ کریں",backup:"بیک اپ اور بحالی",download:"بیک اپ ڈاؤن لوڈ",restore:"بیک اپ بحال کریں",print:"پرنٹ",printAccount:"کھاتہ پرنٹ",whatsapp:"واٹس ایپ",sms:"ایس ایم ایس",purchases:"خریداری",payments:"ادائیگیاں",remaining:"باقی رقم",noPhone:"موبائل نمبر موجود نہیں۔ پہلے موبائل نمبر شامل کریں۔",addEntry:"آمدنی / خرچ شامل کریں",entryDate:"تاریخ",entryType:"قسم",expense:"خرچ",otherIncome:"دیگر آمدنی",entryCategory:"مد",entryNote:"تفصیل / نوٹ",saveEntry:"محفوظ کریں",reports:"روزانہ / ماہانہ / سالانہ رپورٹ",reportPeriod:"رپورٹ کی مدت",daily:"روزانہ",monthly:"ماہانہ",yearly:"سالانہ",selectDate:"تاریخ منتخب کریں",printReport:"رپورٹ پرنٹ کریں",entryHistory:"آمدنی / خرچ کا ریکارڈ",rent:"دکان کا کرایہ",electricity:"بجلی",labour:"مزدوری",transport:"ٹرانسپورٹ",repair:"مرمت",otherExpense:"دیگر خرچ",otherIncomeCategory:"دیگر آمدنی",salesRevenue:"کل فروخت",cashAtSale:"فروخت پر وصول رقم",creditSales:"ادھار فروخت",oldDueRecovery:"پرانے ادھار کی وصولی",purchasesTotal:"کل خریداری",supplierPaymentsTotal:"سپلائر کو ادائیگی",totalExpenses:"کل اخراجات",costOfGoods:"فروخت شدہ مال کی لاگت",grossProfit:"مجموعی منافع",netProfit:"خالص منافع",cashIn:"کل وصولی"}};
 
 let lang="en",db={products:[],sales:[],purchases:[],customers:[],payments:[],warranties:[],supplierPayments:[],settings:{}},cart=[];
 
@@ -159,7 +164,7 @@ function addPurchase(){let p=db.products.find(x=>x.id===val("buyProduct")),q=num
 
 function addPayment(){let name=val("cName"),phone=val("cPhone"),amount=num("cAmount");if(!name||amount<=0)return alert(msg("Enter customer and amount","گاہک اور رقم لکھیں"));let c=getCustomerBalances().find(x=>customerKey(x.name,x.phone)===customerKey(name,phone));if(!c||c.due<=0||amount>c.due)return alert(msg("Check customer due and payment amount","گاہک کا بقایا اور ادائیگی چیک کریں"));db.payments.push({date:today(),name,phone,amount});save();refresh();set("cAmount",0);alert(msg("Payment saved","ادائیگی محفوظ ہوگئی"))}
 
-function renderCustomers(){let list=getCustomerBalances().filter(c=>c.due>0);document.getElementById("customerRows").innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td><td><button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button><button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button></td></tr>`).join("")||`<tr><td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td></tr>`}
+function renderCustomers(){let list=getCustomerBalances().filter(c=>c.due>0);document.getElementById("customerRows").innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td><td><button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button><button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button><button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button></td></tr>`).join("")}
 
 function addSupplierPayment(){let name=val("spName"),phone=val("spPhone"),amount=num("spAmount");if(!name||amount<=0)return alert(msg("Enter supplier and payment amount","سپلائر کا نام اور رقم لکھیں"));let s=getSupplierBalances().find(x=>supplierKey(x.name)===supplierKey(name));if(!s||s.due<=0||amount>s.due)return alert(msg("Check supplier due and payment","سپلائر کا بقایا اور ادائیگی چیک کریں"));db.supplierPayments.push({date:today(),name,phone,amount});save();refresh();set("spAmount",0);alert(msg("Supplier payment saved","سپلائر کی ادائیگی محفوظ ہوگئی"))}
 
@@ -197,7 +202,7 @@ function addEntry(){let date=val("entryDate")||today(),type=val("entryType"),cat
 function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
 
-function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
+function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross+otherIncome-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
 
 function renderAccounts(){if(!document.getElementById("reportSummary"))return;let r=getAccountReport(),cards=[["salesRevenue",r.revenue],["cashAtSale",r.received],["creditSales",r.credit],["oldDueRecovery",r.recovery],["otherIncome",r.otherIncome],["cashIn",r.cashIn],["purchasesTotal",r.purchaseTotal],["supplierPaymentsTotal",r.supplierPaid],["totalExpenses",r.expense],["costOfGoods",r.cogs],["grossProfit",r.gross],["netProfit",r.net]];document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`).join("");document.getElementById("entryRows").innerHTML=(db.entries||[]).slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td><td>${tr(x.category)||esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note||"")}</td></tr>`).join("")||`<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`}
 
@@ -214,7 +219,7 @@ function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:"application/
 
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.products)||!Array.isArray(x.sales))throw Error();if(!confirm(msg("Replace current data with backup?","موجودہ ڈیٹا بیک اپ سے تبدیل کرنا ہے؟")))return;db={...db,...x};["supplierPayments","payments","warranties","purchases","customers"].forEach(k=>db[k]=db[k]||[]);save();refresh();alert(msg("Backup restored","بیک اپ بحال ہوگیا"))}catch(err){alert(msg("Invalid backup file","غلط بیک اپ فائل"))}e.target.value=""};r.readAsText(f)}
 
-// Password Management: login.html ke password panel ko open karta hai.
+// Password Management
 function openPasswordManagement(){
   try{
     if(window.parent && typeof window.parent.openSettings==="function"){
@@ -227,7 +232,7 @@ function openPasswordManagement(){
   }
 }
 
-// Firebase cloud backup: Admin-only, manual backup/restore. Never stores passwords or secret keys here.
+// Firebase cloud backup
 const firebaseConfig={apiKey:"AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",authDomain:"tashfeen-electric-store-2026.firebaseapp.com",projectId:"tashfeen-electric-store-2026",storageBucket:"tashfeen-electric-store-2026.firebasestorage.app",messagingSenderId:"139412477430",appId:"1:139412477430:web:5ea5506a97337aed69a3d7"};
 
 let cloudDb=null,cloudReady=false;
@@ -246,10 +251,8 @@ async function cloudRestoreData(){if(!confirm("Restore cloud backup? This will r
 load();
 refresh();
 initCloud();
-// ==========================================
-// CUSTOMER EDIT / DELETE + PAYMENT HISTORY
-// ==========================================
 
+// CUSTOMER EDIT / DELETE + PAYMENT HISTORY
 let customerHistoryKey = "";
 
 function ensureCustomerPaymentIds(){
@@ -272,24 +275,15 @@ function installCustomerTools(){
       <h3 id="customerEditTitle">Edit Customer</h3>
       <input type="hidden" id="oldCustomerName">
       <input type="hidden" id="oldCustomerPhone">
-
       <div class="grid">
-        <div>
-          <label>Customer Name / گاہک کا نام</label>
-          <input id="editCustomerName">
-        </div>
-        <div>
-          <label>Mobile / موبائل نمبر</label>
-          <input id="editCustomerPhone">
-        </div>
+        <div><label>Customer Name / گاہک کا نام</label><input id="editCustomerName"></div>
+        <div><label>Mobile / موبائل نمبر</label><input id="editCustomerPhone"></div>
       </div>
-
       <div class="actions">
         <button class="green" onclick="saveCustomerEdit()">Save Changes / محفوظ کریں</button>
         <button class="gray" onclick="cancelCustomerEdit()">Cancel / منسوخ</button>
       </div>
     </div>
-
     <div class="panel" id="customerHistoryPanel">
       <h3 id="customerHistoryTitle">Customer Payment History</h3>
       <p id="customerHistoryName">All customer payments</p>
@@ -298,42 +292,28 @@ function installCustomerTools(){
       </div>
       <div class="tablewrap">
         <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Mobile</th>
-              <th>Amount</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Customer</th><th>Mobile</th><th>Amount</th><th>Action</th></tr></thead>
           <tbody id="customerPaymentRows"></tbody>
         </table>
       </div>
     </div>
   `);
-
   ensureCustomerPaymentIds();
 }
 
 function editCustomerProfile(name,phone){
+  name=decodeURIComponent(name);
+  phone=decodeURIComponent(phone);
   set("oldCustomerName",name);
   set("oldCustomerPhone",phone);
   set("editCustomerName",name);
   set("editCustomerPhone",phone);
-
-  document.getElementById("customerEditTitle").textContent =
-    msg("Edit Customer","گاہک کی معلومات تبدیل کریں");
-
-  document.getElementById("customerEditPanel").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
+  document.getElementById("customerEditTitle").textContent=msg("Edit Customer","گاہک کی معلومات تبدیل کریں");
+  document.getElementById("customerEditPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 function cancelCustomerEdit(){
-  ["oldCustomerName","oldCustomerPhone","editCustomerName","editCustomerPhone"]
-    .forEach(id=>set(id,""));
+  ["oldCustomerName","oldCustomerPhone","editCustomerName","editCustomerPhone"].forEach(id=>set(id,""));
 }
 
 function saveCustomerEdit(){
@@ -341,292 +321,131 @@ function saveCustomerEdit(){
   const oldPhone=val("oldCustomerPhone");
   const newName=val("editCustomerName");
   const newPhone=val("editCustomerPhone");
-
-  if(!oldName || !newName){
-    return alert(msg("Customer name is required","گاہک کا نام ضروری ہے"));
-  }
-
+  if(!oldName || !newName)return alert(msg("Customer name is required","گاہک کا نام ضروری ہے"));
   const oldKey=customerKey(oldName,oldPhone);
   const newKey=customerKey(newName,newPhone);
-
   if(oldKey!==newKey){
-    const alreadyExists=getCustomerBalances().some(c=>
-      customerKey(c.name,c.phone)===newKey &&
-      customerKey(c.name,c.phone)!==oldKey
-    );
-
-    if(alreadyExists){
-      return alert(msg(
-        "Another customer already uses this mobile number.",
-        "یہ موبائل نمبر پہلے کسی دوسرے گاہک کے ساتھ موجود ہے۔"
-      ));
-    }
+    const alreadyExists=getCustomerBalances().some(c=>customerKey(c.name,c.phone)===newKey&&customerKey(c.name,c.phone)!==oldKey);
+    if(alreadyExists)return alert(msg("Another customer already uses this mobile number.","یہ موبائل نمبر پہلے کسی دوسرے گاہک کے ساتھ موجود ہے۔"));
   }
-
-  // Update all historical records so account history stays connected.
-  db.sales.forEach(s=>{
-    if(customerKey(s.customer,s.phone)===oldKey){
-      s.customer=newName;
-      s.phone=newPhone;
-    }
-  });
-
-  db.payments.forEach(p=>{
-    if(customerKey(p.name,p.phone)===oldKey){
-      p.name=newName;
-      p.phone=newPhone;
-    }
-  });
-
-  db.warranties.forEach(w=>{
-    if(customerKey(w.customer,w.phone)===oldKey){
-      w.customer=newName;
-      w.phone=newPhone;
-    }
-  });
-
-  db.customers.forEach(c=>{
-    if(customerKey(c.name,c.phone)===oldKey){
-      c.name=newName;
-      c.phone=newPhone;
-    }
-  });
-
+  db.sales.forEach(s=>{if(customerKey(s.customer,s.phone)===oldKey){s.customer=newName;s.phone=newPhone}});
+  db.payments.forEach(p=>{if(customerKey(p.name,p.phone)===oldKey){p.name=newName;p.phone=newPhone}});
+  db.warranties.forEach(w=>{if(customerKey(w.customer,w.phone)===oldKey){w.customer=newName;w.phone=newPhone}});
+  db.customers.forEach(c=>{if(customerKey(c.name,c.phone)===oldKey){c.name=newName;c.phone=newPhone}});
   save();
   cancelCustomerEdit();
   refresh();
-
-  alert(msg(
-    "Customer updated successfully. Previous bills and payments are preserved.",
-    "گاہک کی معلومات تبدیل ہوگئیں۔ پرانے بل اور ادائیگیاں محفوظ ہیں۔"
-  ));
+  alert(msg("Customer updated successfully. Previous bills and payments are preserved.","گاہک کی معلومات تبدیل ہوگئیں۔ پرانے بل اور ادائیگیاں محفوظ ہیں۔"));
 }
 
 function deleteCustomerProfile(name,phone){
+  name=decodeURIComponent(name);
+  phone=decodeURIComponent(phone);
   const key=customerKey(name,phone);
-
-  if(!confirm(msg(
-    "Delete this customer profile? Previous bills, payments and warranty records will NOT be deleted.",
-    "کیا گاہک کا پروفائل حذف کرنا ہے؟ پرانے بل، ادائیگیاں اور وارنٹی ریکارڈ حذف نہیں ہوں گے۔"
-  ))) return;
-
-  db.customers=db.customers.filter(c=>
-    customerKey(c.name,c.phone)!==key
-  );
-
+  if(!confirm(msg("Delete this customer profile? Previous bills, payments and warranty records will NOT be deleted.","کیا گاہک کا پروفائل حذف کرنا ہے؟ پرانے بل، ادائیگیاں اور وارنٹی ریکارڈ حذف نہیں ہوں گے۔")))return;
+  db.customers=db.customers.filter(c=>customerKey(c.name,c.phone)!==key);
   save();
   refresh();
-
-  alert(msg(
-    "Customer profile deleted. Historical records are preserved.",
-    "گاہک کا پروفائل حذف ہوگیا۔ پرانا ریکارڈ محفوظ ہے۔"
-  ));
+  alert(msg("Customer profile deleted. Historical records are preserved.","گاہک کا پروفائل حذف ہوگیا۔ پرانا ریکارڈ محفوظ ہے۔"));
 }
 
 function viewCustomerPayments(name,phone){
+  name=decodeURIComponent(name);
+  phone=decodeURIComponent(phone);
   customerHistoryKey=customerKey(name,phone);
-
-  document.getElementById("customerHistoryName").textContent =
-    name + (phone ? " | " + phone : "");
-
+  document.getElementById("customerHistoryName").textContent=name+(phone?" | "+phone:"");
   renderCustomerPayments();
-
-  document.getElementById("customerHistoryPanel").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
+  document.getElementById("customerHistoryPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 function showAllCustomerPayments(){
   customerHistoryKey="";
-  document.getElementById("customerHistoryName").textContent =
-    msg("All customer payments","تمام گاہکوں کی ادائیگیاں");
-
+  document.getElementById("customerHistoryName").textContent=msg("All customer payments","تمام گاہکوں کی ادائیگیاں");
   renderCustomerPayments();
 }
 
 function renderCustomerPayments(){
   const body=document.getElementById("customerPaymentRows");
-  if(!body) return;
-
+  if(!body)return;
   ensureCustomerPaymentIds();
-
-  let list=db.payments
-    .map((p,i)=>({...p,_index:i}))
-    .filter(p=>!customerHistoryKey ||
-      customerKey(p.name,p.phone)===customerHistoryKey
-    )
-    .reverse();
-
+  let list=db.payments.map((p,i)=>({...p,_index:i})).filter(p=>!customerHistoryKey||customerKey(p.name,p.phone)===customerHistoryKey).reverse();
   body.innerHTML=list.map(p=>`
     <tr>
-      <td>${esc(p.date||"")}</td>
-      <td>${esc(p.name||"")}</td>
-      <td>${esc(p.phone||"")}</td>
-      <td>${money(p.amount)}</td>
+      <td>${esc(p.date||"")}</td><td>${esc(p.name||"")}</td><td>${esc(p.phone||"")}</td><td>${money(p.amount)}</td>
       <td>
-        <button onclick="editCustomerPayment('${p.id}')">
-          ${msg("Edit","ترمیم")}
-        </button>
-        <button class="red" onclick="deleteCustomerPayment('${p.id}')">
-          ${msg("Delete","حذف")}
-        </button>
+        <button onclick="editCustomerPayment('${p.id}')">${msg("Edit","ترمیم")}</button>
+        <button class="red" onclick="deleteCustomerPayment('${p.id}')">${msg("Delete","حذف")}</button>
       </td>
     </tr>
-  `).join("") || `
-    <tr>
-      <td colspan="5">
-        ${msg("No payment history found","ادائیگی کا کوئی ریکارڈ نہیں")}
-      </td>
-    </tr>
-  `;
+  `).join("")||`<tr><td colspan="5">${msg("No payment history found","ادائیگی کا کوئی ریکارڈ نہیں")}</td></tr>`;
 }
 
 function editCustomerPayment(id){
   const p=db.payments.find(x=>x.id===id);
-  if(!p) return;
-
-  const newAmount=prompt(
-    msg("Enter updated payment amount:","نئی ادائیگی کی رقم لکھیں:"),
-    p.amount
-  );
-
-  if(newAmount===null) return;
-
+  if(!p)return;
+  const newAmount=prompt(msg("Enter updated payment amount:","نئی ادائیگی کی رقم لکھیں:"),p.amount);
+  if(newAmount===null)return;
   const amount=Number(newAmount);
-  if(!Number.isFinite(amount)||amount<=0){
-    return alert(msg("Enter a valid amount","درست رقم لکھیں"));
-  }
-
+  if(!Number.isFinite(amount)||amount<=0)return alert(msg("Enter a valid amount","درست رقم لکھیں"));
   const info=getCustomerInfo(p.name,p.phone);
   const maximum=info.due+(Number(p.amount)||0);
-
-  if(amount>maximum){
-    return alert(msg(
-      "Payment cannot exceed the customer's outstanding due.",
-      "ادائیگی گاہک کے بقایا سے زیادہ نہیں ہوسکتی۔"
-    ));
-  }
-
-  const newDate=prompt(
-    msg("Enter payment date (YYYY-MM-DD):","ادائیگی کی تاریخ لکھیں (YYYY-MM-DD):"),
-    p.date||today()
-  );
-
-  if(newDate===null) return;
-
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(newDate)){
-    return alert(msg("Invalid date format","تاریخ کا فارمیٹ درست نہیں"));
-  }
-
+  if(amount>maximum)return alert(msg("Payment cannot exceed the customer's outstanding due.","ادائیگی گاہک کے بقایا سے زیادہ نہیں ہوسکتی۔"));
+  const newDate=prompt(msg("Enter payment date (YYYY-MM-DD):","ادائیگی کی تاریخ لکھیں (YYYY-MM-DD):"),p.date||today());
+  if(newDate===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(newDate))return alert(msg("Invalid date format","تاریخ کا فارمیٹ درست نہیں"));
   p.amount=amount;
   p.date=newDate;
-
   save();
   refresh();
   renderCustomerPayments();
-
   alert(msg("Payment updated successfully","ادائیگی تبدیل ہوگئی"));
 }
 
 function deleteCustomerPayment(id){
   const index=db.payments.findIndex(p=>p.id===id);
-  if(index<0) return;
-
-  if(!confirm(msg(
-    "Delete this payment? The customer's outstanding due will increase.",
-    "کیا یہ ادائیگی حذف کرنی ہے؟ گاہک کا بقایا بڑھ جائے گا۔"
-  ))) return;
-
+  if(index<0)return;
+  if(!confirm(msg("Delete this payment? The customer's outstanding due will increase.","کیا یہ ادائیگی حذف کرنی ہے؟ گاہک کا بقایا بڑھ جائے گا۔")))return;
   db.payments.splice(index,1);
-
   save();
   refresh();
   renderCustomerPayments();
-
-  alert(msg(
-    "Payment deleted. Customer due has been recalculated.",
-    "ادائیگی حذف ہوگئی۔ گاہک کا بقایا دوبارہ شمار ہوگیا۔"
-  ));
+  alert(msg("Payment deleted. Customer due has been recalculated.","ادائیگی حذف ہوگئی۔ گاہک کا بقایا دوبارہ شمار ہوگیا۔"));
 }
 
-// Replace the old customer payment function.
+// Customer payment function
 function addPayment(){
-  const name=val("cName");
-  const phone=val("cPhone");
-  const amount=num("cAmount");
-
-  if(!name||amount<=0){
-    return alert(msg("Enter customer and amount","گاہک اور رقم لکھیں"));
-  }
-
-  const c=getCustomerBalances().find(x=>
-    customerKey(x.name,x.phone)===customerKey(name,phone)
-  );
-
-  if(!c||c.due<=0||amount>c.due){
-    return alert(msg(
-      "Check customer due and payment amount",
-      "گاہک کا بقایا اور ادائیگی چیک کریں"
-    ));
-  }
-
-  db.payments.push({
-    id:"CP"+Date.now()+Math.random().toString(16).slice(2,7),
-    date:today(),
-    name,
-    phone,
-    amount
-  });
-
+  const name=val("cName"),phone=val("cPhone"),amount=num("cAmount");
+  if(!name||amount<=0)return alert(msg("Enter customer and amount","گاہک اور رقم لکھیں"));
+  const c=getCustomerBalances().find(x=>customerKey(x.name,x.phone)===customerKey(name,phone));
+  if(!c||c.due<=0||amount>c.due)return alert(msg("Check customer due and payment amount","گاہک کا بقایا اور ادائیگی چیک کریں"));
+  db.payments.push({id:"CP"+Date.now()+Math.random().toString(16).slice(2,7),date:today(),name,phone,amount});
   save();
   refresh();
   renderCustomerPayments();
-
   set("cAmount",0);
-
   alert(msg("Payment saved","ادائیگی محفوظ ہوگئی"));
 }
 
-// Replace the old customer list renderer.
+// Customer list renderer
 function renderCustomers(){
   const list=getCustomerBalances().filter(c=>c.due>0);
-
   document.getElementById("customerRows").innerHTML=list.map(c=>`
     <tr>
-      <td>${esc(c.name)}</td>
-      <td>${esc(c.phone)}</td>
-      <td>${money(c.due)}</td>
+      <td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.due)}</td>
       <td>
-        <button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
-          ${tr("printAccount")}
-        </button>
-        <button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">
-          ${tr("whatsapp")}
-        </button>
-        <button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">
-          ${tr("sms")}
-        </button>
-        <button onclick="editCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
-          ${msg("Edit","ترمیم")}
-        </button>
-        <button onclick="viewCustomerPayments('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
-          ${msg("History","تاریخ")}
-        </button>
-        <button class="red" onclick="deleteCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">
-          ${msg("Delete Profile","پروفائل حذف")}
-        </button>
+        <button onclick="printCustomerAccount('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${tr("printAccount")}</button>
+        <button class="green" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','wa')">${tr("whatsapp")}</button>
+        <button class="orange" onclick="customerMessage('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}','sms')">${tr("sms")}</button>
+        <button onclick="editCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${msg("Edit","ترمیم")}</button>
+        <button onclick="viewCustomerPayments('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${msg("History","تاریخ")}</button>
+        <button class="red" onclick="deleteCustomerProfile('${encodeURIComponent(c.name)}','${encodeURIComponent(c.phone)}')">${msg("Delete Profile","پروفائل حذف")}</button>
       </td>
     </tr>
-  `).join("") || `
-    <tr>
-      <td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td>
-    </tr>
-  `;
+  `).join("")||`<tr><td colspan="4">${msg("No customer dues","کسی گاہک کا بقایا نہیں")}</td></tr>`;
 }
 
-// Install the new customer tools.
 installCustomerTools();
-renderCustomerPayments(); </script>
+renderCustomerPayments();
+</script>
 </body>
 </html>
