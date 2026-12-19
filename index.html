@@ -250,81 +250,120 @@ ${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom
 }
 
 
+
 function printPage(content){
-let w=window.open("","_blank");
-if(!w)return alert(msg("Allow popups for printing","پرنٹ کے لیے پاپ اپ کی اجازت دیں"));
+  const w=window.open("","_blank");
+  if(!w)return alert(msg(
+    "Allow popups for printing",
+    "پرنٹ کے لیے پاپ اپ کی اجازت دیں"
+  ));
 
-let s=db.settings||{};
+  const st=db.settings||{};
+  const shop=st.name||"Tashfeen Electric & Electronics Store";
+  const phones=[st.phone1,st.phone2,st.phone3,st.phone4]
+    .filter(Boolean).map(x=>esc(x)).join(" | ");
 
-w.document.write(`
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Print</title>
-<style>
-body{font-family:Arial;padding:20px;color:#222}
-.print-header{text-align:center;border-bottom:2px solid #222;padding-bottom:12px}
-.print-header h2{margin:0 0 5px}
-.subtitle{font-size:12px;margin:4px}
-.owners{display:flex;justify-content:space-between;gap:20px;margin:15px 0;padding:10px 0;border-bottom:1px solid #555}
-.owner{width:50%;font-size:13px;line-height:1.8}
-.stamp-sign{display:flex;justify-content:space-between;align-items:center;margin:25px 0}
-.stamp{width:115px;height:115px;border:3px double #12304a;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-weight:bold;font-size:12px;color:#12304a}
-.signature{width:180px;text-align:center;font-size:13px}
-.signature-line{border-bottom:1px solid #222;height:35px}
-table{width:100%;border-collapse:collapse}
-td,th{border:1px solid #555;padding:8px;text-align:center}
-@media print{body{padding:10px}}
-</style>
-</head>
-<body>
+  const cleanContent=String(content).replace(
+    /<h2\b[^>]*>\s*Tashfeen Electric\s*&(?:amp;)?\s*Electronics Store\s*<\/h2>/gi,
+    ""
+  );
 
-<div class="print-header">
-<h2>${s.name||"Tashfeen Electric & Electronics Store"}</h2>
-<div>${s.address||""}</div>
-<div>${[s.phone1,s.phone2,s.phone3,s.phone4].filter(Boolean).join(" | ")}</div>
-<div class="subtitle">Business Management System</div>
-</div>
+  w.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>${esc(shop)} - Print</title>
+      <style>
+        *{box-sizing:border-box}
+        body{font-family:Arial,sans-serif;color:#243746;margin:0;padding:20px;background:#fff}
+        .printControls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px;margin-bottom:18px;background:#eef3f7;border-radius:8px}
+        .printControls button{border:0;border-radius:6px;padding:12px 18px;color:white;font-weight:bold;cursor:pointer;background:#176b87}
+        .printControls .black{background:#333}
+        .printHeader{text-align:center;border-bottom:3px solid #176b87;padding-bottom:12px;margin-bottom:18px}
+        .printHeader h2{color:#12304a;margin:5px}
+        .printHeader p{margin:5px}
+        h2{text-align:center;color:#12304a}
+        h3{color:#176b87}
+        table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
+        th,td{border:1px solid #b9c5ce;padding:8px;text-align:center}
+        th{background:#dcecf3!important;color:#12304a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .owners{display:flex;justify-content:space-between;gap:15px;margin:20px 0;font-size:13px}
+        .owner{width:50%;line-height:1.8}
+        .stampArea{display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px;gap:20px}
+        .stamp{width:105px;height:105px;border:3px solid #176b87;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:11px;font-weight:bold;color:#176b87;transform:rotate(-8deg)}
+        .signature{width:160px;text-align:center;font-size:12px}
+        .signatureLine{border-top:1px solid #333;margin-bottom:6px}
+        .printFooter{text-align:center;border-top:1px solid #aaa;padding-top:10px;margin-top:25px;font-size:12px}
+        @page{size:auto;margin:12mm}
+        @media print{
+          body{padding:0}
+          .printControls{display:none!important}
+          body.colourPrint{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+          body.bwPrint{filter:grayscale(100%);-webkit-filter:grayscale(100%)}
+        }
+        @media(max-width:600px){
+          body{padding:8px}
+          table{font-size:10px}
+          th,td{padding:5px}
+        }
+      </style>
+    </head>
+    <body>
+      <div class="printControls">
+        <button onclick="printColour()">Print in Colour</button>
+        <button class="black" onclick="printBW()">Print Black &amp; White</button>
+      </div>
 
-<div class="owners">
-<div class="owner" style="text-align:left">
-<strong>Proprietor 1:</strong> ${s.owner1Name||""}<br>
-<strong>Contact:</strong> ${s.owner1Phone||""}
-</div>
-<div class="owner" style="text-align:right">
-<strong>Proprietor 2:</strong> ${s.owner2Name||""}<br>
-<strong>Contact:</strong> ${s.owner2Phone||""}
-</div>
-</div>
-<strong>Proprietor:</strong> ${s.owner1Name||""}<br>
-<strong>Contact:</strong> ${s.owner1Phone||""}
-</div>
-<div class="owner">
-<strong>Proprietor:</strong> ${s.owner2Name||""}<br>
-<strong>Contact:</strong> ${s.owner2Phone||""}
-</div>
-</div>
+      <div class="printHeader">
+        <h2>${esc(shop)}</h2>
+        <p>${esc(st.address||"")}</p>
+        <p>${phones}</p>
+      </div>
 
-${content}
+      <div id="printContent">${cleanContent}</div>
 
-<div class="stamp-sign">
-<div class="stamp">${s.name||"Tashfeen Electric & Electronics Store"}</div>
-<div class="signature">
-<div class="signature-line"></div>
-<strong>Signature</strong>
-</div>
-</div>
+      <div class="owners">
+        <div class="owner" style="text-align:left">
+          <strong>Proprietor 1:</strong> ${esc(st.owner1Name||"")}<br>
+          <strong>Contact:</strong> ${esc(st.owner1Phone||"")}
+        </div>
+        <div class="owner" style="text-align:right">
+          <strong>Proprietor 2:</strong> ${esc(st.owner2Name||"")}<br>
+          <strong>Contact:</strong> ${esc(st.owner2Phone||"")}
+        </div>
+      </div>
 
-<div style="text-align:center;font-size:11px">${s.note||""}</div>
+      <div class="stampArea">
+        <div class="stamp">${esc(shop)}</div>
+        <div class="signature">
+          <div class="signatureLine"></div>
+          Authorized Signature
+        </div>
+      </div>
 
-<script>
-window.onload=()=>window.print();
-<\/script>
-</body>
-</html>
-`);
-w.document.close();
+      <div class="printFooter">
+        ${esc(st.note||"Thank you for your business")}
+      </div>
+
+      <script>
+        function printColour(){
+          document.body.className="colourPrint";
+          window.print();
+        }
+        function printBW(){
+          document.body.className="bwPrint";
+          window.print();
+        }
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
 }
+
 function renderRecords(){document.getElementById("recordRows").innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td><td><button onclick="printBill(db.sales.find(x=>x.id==='${s.id}'))">Print</button><button onclick="sendWhatsApp('${s.id}')">WhatsApp</button></td></tr>`).join("");document.getElementById("purchaseRows").innerHTML=db.purchases.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td>${money(p.total)}</td><td>${esc(p.supplier||"")}</td><td>${money(p.paid||0)}</td><td>${money(p.due??(p.total-(p.paid||0)))}</td></tr>`).join("")}
 
 function sendWhatsApp(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let p=cleanPhone(s.phone);if(p.startsWith("0"))p="92"+p.slice(1);let t=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;if(!p)return alert(t);window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
