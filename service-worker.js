@@ -3,7 +3,7 @@ const CACHE_NAME = "tashfeen-store-v4";
 
 const FILES = [
   "./",
-  "./Login.html",
+  "./login.html",
   "./App.html",
   "./app.html",
   "./index.html",
