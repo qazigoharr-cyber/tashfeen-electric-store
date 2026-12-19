@@ -52,7 +52,48 @@ footer{text-align:center;padding:20px}
 <div class="grid"><div><label data-t="discount">Discount</label><input id="sDiscount" type="number" value="0" oninput="renderCart()"></div><div><label data-t="received">Received</label><input id="sReceived" type="number" value="0"></div><div><label data-t="method">Payment Method</label><select id="sMethod"><option value="Cash" data-t="cash">Cash</option><option value="Bank" data-t="bank">Bank</option><option value="Online" data-t="online">Online</option><option value="Credit" data-t="credit">Credit</option></select></div></div><h3 id="cartTotal">Total: 0</h3><div class="actions"><button class="green" onclick="completeSale()" data-t="complete">Complete Sale & Save</button><button class="gray" onclick="clearCart()" data-t="clearBill">Clear Bill</button></div></div></section>
 <section id="purchase" class="hidden"><div class="panel"><h3 data-t="purchaseStock">Purchase Stock</h3><div class="grid">
 <div><label data-t="selectProduct">Select Product</label><select id="buyProduct"></select></div><div><label data-t="qty">Quantity</label><input id="buyQty" type="number" min="1"></div><div><label data-t="buy">Purchase Rate</label><input id="buyPrice" type="number" min="0"></div><div><label data-t="supplier">Supplier</label><input id="supplier"></div><div><label data-t="phone">Supplier Mobile</label><input id="supplierPhone" type="tel"></div><div><label data-t="paidNow">Payment Paid Now</label><input id="buyPaid" type="number" min="0" value="0"></div></div><div class="actions"><button class="green" onclick="addPurchase()" data-t="savePurchase">Save Purchase</button></div><p data-t="purchaseHelp">Enter the amount paid now. Remaining amount will be added to supplier due.</p></div></section>
-<section id="customers" class="hidden"><div class="panel"><h3 data-t="khata">Customer Account / Payment</h3><div class="grid"><div><label data-t="customer">Customer Name</label><input id="cName"></div><div><label data-t="phone">Mobile</label><input id="cPhone"></div><div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button></div><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
+<section id="customers" class="hidden">
+<div class="panel">
+<h3 data-t="khata">Customer Account / Payment</h3>
+<div class="grid">
+<div><label data-t="customer">Customer Name</label><input id="cName"></div>
+<div><label data-t="phone">Mobile</label><input id="cPhone"></div>
+<div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th data-t="customer">Customer</th>
+<th data-t="phone">Phone</th>
+<th data-t="due">Due</th>
+<th data-t="action">Action</th>
+</tr></thead>
+<tbody id="customerRows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel" id="customerHistory" style="display:none">
+<h3 id="customerHistoryTitle">Customer History</h3>
+<div id="customerHistorySummary"></div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>Date</th><th>Type</th><th>Bill / Details</th>
+<th>Amount</th><th>Received / Paid</th><th>Due</th>
+</tr></thead>
+<tbody id="customerHistoryRows"></tbody>
+</table>
+</div>
+<div class="actions">
+<button onclick="closeCustomerHistory()">Close History</button>
+<button onclick="printCustomerHistory()">Print History</button>
+</div>
+</div>
+</section> class="panel"><h3 data-t="khata">Customer Account / Payment</h3><div class="grid"><div><label data-t="customer">Customer Name</label><input id="cName"></div><div><label data-t="phone">Mobile</label><input id="cPhone"></div><div><label data-t="amount">Payment Amount</label><input id="cAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addPayment()" data-t="savePayment">Save Payment</button></div><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="due">Due</th><th data-t="action">Action</th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
 <section id="suppliers" class="hidden"><div class="panel"><h3 data-t="supplierPayment">Supplier Payment</h3><div class="grid"><div><label data-t="supplier">Supplier Name</label><input id="spName"></div><div><label data-t="phone">Mobile</label><input id="spPhone"></div><div><label data-t="amount">Payment Amount</label><input id="spAmount" type="number" min="0"></div></div><div class="actions"><button class="green" onclick="addSupplierPayment()" data-t="savePayment">Save Payment</button></div></div><div class="panel"><h3 data-t="supplierAccounts">Supplier Accounts / Remaining Due</h3><div class="tablewrap"><table><thead><tr><th data-t="supplier">Supplier</th><th data-t="phone">Phone</th><th data-t="purchased">Total Purchase</th><th data-t="paid">Total Paid</th><th data-t="due">Remaining Due</th><th data-t="action">Action</th></tr></thead><tbody id="supplierRows"></tbody></table></div></div><div class="panel"><h3 data-t="supplierHistory">Supplier Payment History</h3><div class="tablewrap"><table><thead><tr><th data-t="date">Date</th><th data-t="supplier">Supplier</th><th data-t="amount">Amount</th></tr></thead><tbody id="supplierPaymentRows"></tbody></table></div></div></section>
 <section id="warranties" class="hidden"><div class="panel"><h3 data-t="warrantyManagement">Warranty Management</h3><input id="wSearch" oninput="renderWarranties()" data-ph="searchWarranty" placeholder="Search warranty"><div class="tablewrap"><table><thead><tr><th data-t="customer">Customer</th><th data-t="phone">Phone</th><th data-t="itemName">Product</th><th data-t="serial">Serial</th><th data-t="start">Start Date</th><th data-t="expiry">Expiry</th><th data-t="status">Status</th><th data-t="card">Card</th></tr></thead><tbody id="warrantyRows"></tbody></table></div></div></section>
 <section id="accounts" class="hidden">
