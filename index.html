@@ -446,6 +446,398 @@ function renderCustomers(){
 
 installCustomerTools();
 renderCustomerPayments();
+  
+// ===== UPDATED REPORTS AND PROFESSIONAL PRINT SYSTEM =====
+
+function ensureReportDetailsPanel(){
+  if(document.getElementById("dailyProfitDetails")) return;
+  const summary=document.getElementById("reportSummary");
+  if(!summary) return;
+  const panel=document.createElement("div");
+  panel.className="panel";
+  panel.id="dailyProfitDetails";
+  panel.innerHTML=`
+    <h3 id="profitDetailsTitle">Daily Profit Details</h3>
+    <div class="tablewrap" id="profitDetailsTable"></div>
+  `;
+  summary.closest(".panel").insertAdjacentElement("afterend",panel);
+}
+
+function reportDayData(r){
+  const days={};
+  function getDay(date){
+    date=String(date||"Unknown");
+    if(!days[date]){
+      days[date]={
+        date,sales:0,cost:0,gross:0,received:0,due:0,
+        recovery:0,purchases:0,supplierPaid:0,
+        expense:0,otherIncome:0,net:0
+      };
+    }
+    return days[date];
+  }
+
+  r.sales.forEach(s=>{
+    const d=getDay(s.date);
+    d.sales+=Number(s.total)||0;
+    d.received+=Number(s.received)||0;
+    d.due+=Number(s.due)||0;
+    const cost=(s.items||[]).reduce((a,x)=>
+      a+(Number(x.qty)||0)*(Number(x.buy)||0),0);
+    d.cost+=cost;
+    d.gross+=(Number(s.total)||0)-cost;
+  });
+
+  r.payments.forEach(p=>{
+    getDay(p.date).recovery+=Number(p.amount)||0;
+  });
+
+  r.purchases.forEach(p=>{
+    getDay(p.date).purchases+=Number(p.total)||0;
+  });
+
+  r.supplierPays.forEach(p=>{
+    getDay(p.date).supplierPaid+=Number(p.amount)||0;
+  });
+
+  r.entries.forEach(e=>{
+    const d=getDay(e.date);
+    if(e.type==="expense") d.expense+=Number(e.amount)||0;
+    else d.otherIncome+=Number(e.amount)||0;
+  });
+
+  Object.values(days).forEach(d=>{
+    d.net=d.gross+d.otherIncome-d.expense;
+  });
+
+  return Object.values(days).sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function reportBillRows(r){
+  return r.sales.slice().sort((a,b)=>
+    String(a.date).localeCompare(String(b.date))
+  ).map(s=>{
+    const cost=(s.items||[]).reduce((a,x)=>
+      a+(Number(x.qty)||0)*(Number(x.buy)||0),0);
+    const gross=(Number(s.total)||0)-cost;
+    return `<tr>
+      <td>${esc(s.date)}</td>
+      <td>${esc(s.id)}</td>
+      <td>${esc(s.customer||"")}</td>
+      <td>${money(s.total)}</td>
+      <td>${money(cost)}</td>
+      <td>${money(gross)}</td>
+      <td>${money(s.received)}</td>
+      <td>${money(s.due)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function reportDayRows(r){
+  return reportDayData(r).map(d=>`<tr>
+    <td>${esc(d.date)}</td>
+    <td>${money(d.sales)}</td>
+    <td>${money(d.cost)}</td>
+    <td>${money(d.gross)}</td>
+    <td>${money(d.recovery)}</td>
+    <td>${money(d.otherIncome)}</td>
+    <td>${money(d.expense)}</td>
+    <td>${money(d.net)}</td>
+  </tr>`).join("");
+}
+
+function reportSummaryRows(r){
+  return [
+    ["Sales Revenue",r.revenue],
+    ["Received at Sale",r.received],
+    ["Credit Sales",r.credit],
+    ["Old Due Recovery",r.recovery],
+    ["Other Income",r.otherIncome],
+    ["Total Cash Collected",r.cashIn],
+    ["Purchases",r.purchaseTotal],
+    ["Supplier Payments",r.supplierPaid],
+    ["Expenses",r.expense],
+    ["Cost of Goods Sold",r.cogs],
+    ["Gross Profit",r.gross],
+    ["Net Profit",r.net]
+  ].map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td></tr>`).join("");
+}
+
+// Updated report screen
+function renderAccounts(){
+  if(!document.getElementById("reportSummary"))return;
+
+  const r=getAccountReport();
+  const cards=[
+    ["salesRevenue",r.revenue],
+    ["cashAtSale",r.received],
+    ["creditSales",r.credit],
+    ["oldDueRecovery",r.recovery],
+    ["otherIncome",r.otherIncome],
+    ["cashIn",r.cashIn],
+    ["purchasesTotal",r.purchaseTotal],
+    ["supplierPaymentsTotal",r.supplierPaid],
+    ["totalExpenses",r.expense],
+    ["costOfGoods",r.cogs],
+    ["grossProfit",r.gross],
+    ["netProfit",r.net]
+  ];
+
+  document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>
+    `<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`
+  ).join("");
+
+  document.getElementById("entryRows").innerHTML=
+    (db.entries||[]).slice().reverse().map(x=>`
+      <tr>
+        <td>${esc(x.date)}</td>
+        <td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td>
+        <td>${esc(tr(x.category)||x.category)}</td>
+        <td>${money(x.amount)}</td>
+        <td>${esc(x.note||"")}</td>
+      </tr>
+    `).join("")||
+    `<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`;
+
+  ensureReportDetailsPanel();
+
+  const title=document.getElementById("profitDetailsTitle");
+  const table=document.getElementById("profitDetailsTable");
+
+  if(r.period==="day"){
+    if(title) title.textContent=msg(
+      "Bill-wise Daily Profit Details",
+      "روزانہ ہر بل کا منافع"
+    );
+
+    table.innerHTML=`
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Bill No.</th><th>Customer</th>
+          <th>Sale</th><th>Cost</th><th>Gross Profit</th>
+          <th>Received</th><th>Due</th>
+        </tr></thead>
+        <tbody>
+          ${reportBillRows(r)||`<tr><td colspan="8">No sales for this date</td></tr>`}
+        </tbody>
+      </table>
+    `;
+  }else{
+    if(title) title.textContent=msg(
+      "Day-wise Profit Details",
+      "ہر دن کا الگ منافع"
+    );
+
+    table.innerHTML=`
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Sales</th><th>Cost</th>
+          <th>Gross Profit</th><th>Old Due Recovery</th>
+          <th>Other Income</th><th>Expenses</th><th>Net Profit</th>
+        </tr></thead>
+        <tbody>
+          ${reportDayRows(r)||`<tr><td colspan="8">No records for this period</td></tr>`}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+// Professional print page with Colour and Black & White options
+function printPage(content){
+  const w=window.open("","_blank");
+  if(!w)return alert(msg(
+    "Allow popups for printing",
+    "پرنٹ کے لیے پاپ اپ کی اجازت دیں"
+  ));
+
+  w.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>Tashfeen Electric - Print</title>
+      <style>
+        *{box-sizing:border-box}
+        body{
+          font-family:Arial,sans-serif;
+          color:#243746;
+          margin:0;
+          padding:20px;
+          background:#fff;
+        }
+        .printControls{
+          display:flex;
+          gap:10px;
+          justify-content:center;
+          flex-wrap:wrap;
+          padding:12px;
+          margin-bottom:18px;
+          background:#eef3f7;
+          border-radius:8px;
+        }
+        .printControls button{
+          border:0;
+          border-radius:6px;
+          padding:12px 18px;
+          color:white;
+          font-weight:bold;
+          cursor:pointer;
+          background:#176b87;
+        }
+        .printControls .black{background:#333}
+        .printHeader{
+          text-align:center;
+          border-bottom:3px solid #176b87;
+          padding-bottom:12px;
+          margin-bottom:18px;
+        }
+        h2{text-align:center;color:#12304a}
+        h3{color:#176b87}
+        table{
+          width:100%;
+          border-collapse:collapse;
+          margin:12px 0;
+          font-size:12px;
+        }
+        th,td{
+          border:1px solid #b9c5ce;
+          padding:8px;
+          text-align:center;
+        }
+        th{
+          background:#dcecf3!important;
+          color:#12304a;
+          -webkit-print-color-adjust:exact;
+          print-color-adjust:exact;
+        }
+        .printFooter{
+          text-align:center;
+          border-top:1px solid #aaa;
+          padding-top:10px;
+          margin-top:25px;
+          font-size:12px;
+        }
+        @page{size:auto;margin:12mm}
+        @media print{
+          body{padding:0}
+          .printControls{display:none!important}
+          body.colourPrint{
+            -webkit-print-color-adjust:exact;
+            print-color-adjust:exact;
+          }
+          body.bwPrint{
+            filter:grayscale(100%);
+            -webkit-filter:grayscale(100%);
+          }
+        }
+        @media(max-width:600px){
+          body{padding:8px}
+          table{font-size:10px}
+          th,td{padding:5px}
+        }
+      </style>
+    </head>
+    <body>
+      <div class="printControls">
+        <button onclick="printColour()">Print in Colour</button>
+        <button class="black" onclick="printBW()">Print Black &amp; White</button>
+      </div>
+      <div class="printHeader">
+        <h2>Tashfeen Electric &amp; Electronics Store</h2>
+        <p>Business Management System</p>
+      </div>
+      <div id="printContent">${content}</div>
+      <div class="printFooter">
+        Tashfeen Electric &amp; Electronics Store
+      </div>
+      <script>
+        function printColour(){
+          document.body.className="colourPrint";
+          window.print();
+        }
+        function printBW(){
+          document.body.className="bwPrint";
+          window.print();
+        }
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+}
+
+// Updated professional report printing
+function printAccountsReport(){
+  const r=getAccountReport();
+  const title=r.period==="day"?"Daily":
+    r.period==="month"?"Monthly":"Yearly";
+
+  let details="";
+
+  if(r.period==="day"){
+    details=`
+      <h3>Bill-wise Daily Profit Details</h3>
+      <table>
+        <tr>
+          <th>Date</th><th>Bill</th><th>Customer</th>
+          <th>Sale</th><th>Cost</th><th>Gross Profit</th>
+          <th>Received</th><th>Due</th>
+        </tr>
+        ${reportBillRows(r)||`<tr><td colspan="8">No sales</td></tr>`}
+      </table>
+    `;
+  }else{
+    details=`
+      <h3>Day-wise Profit Details</h3>
+      <table>
+        <tr>
+          <th>Date</th><th>Sales</th><th>Cost</th>
+          <th>Gross Profit</th><th>Old Due Recovery</th>
+          <th>Other Income</th><th>Expenses</th><th>Net Profit</th>
+        </tr>
+        ${reportDayRows(r)||`<tr><td colspan="8">No records</td></tr>`}
+      </table>
+    `;
+  }
+
+  const summary=`
+    <h3>${title} Business Report</h3>
+    <p><b>Report Period:</b> ${esc(r.range)}</p>
+    <table>
+      <tr><th>Particulars</th><th>Amount</th></tr>
+      ${reportSummaryRows(r)}
+    </table>
+  `;
+
+  const notes=`
+    <h3>Calculation Notes</h3>
+    <p>Gross Profit = Sales Revenue minus Cost of Goods Sold.</p>
+    <p>Net Profit = Gross Profit plus Other Income minus Expenses.</p>
+    <p>Old Due Recovery is shown separately. It is not counted again as new sales or profit.</p>
+    <p>Supplier Payments are shown as cash outflow. They are not added again to expenses or profit calculations.</p>
+  `;
+
+  printPage(summary+details+notes);
+}
+
+// Refresh the new report detail panel whenever reports open
+const originalShowForReports=show;
+function show(id){
+  document.querySelectorAll("main section").forEach(s=>
+    s.classList.add("hidden")
+  );
+  document.getElementById(id).classList.remove("hidden");
+  refresh();
+  if(id==="accounts")renderAccounts();
+}
+
+// Initial report display
+ensureReportDetailsPanel();
+renderAccounts();
+
 </script>
 </body>
 </html>
