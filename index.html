@@ -919,14 +919,28 @@ function printPage(content){
   </div>
 </div>
 
+
 <div class="printHeader">
   <h2>${esc(shop)}</h2>
   <p>${esc(st.address||"")}</p>
   <p>${phones}</p>
 </div>
 
-      <div id="printContent">${cleanContent}</div>
+<div style="margin:12px 0;font-size:13px;text-align:center">
+  <strong>Proprietor</strong>
+  <div class="owners" style="margin-top:8px">
+    <div class="owner" style="text-align:left">
+      ${esc(st.owner1Name||"")}<br>
+      ${esc(st.owner1Phone||"")}
+    </div>
+    <div class="owner" style="text-align:right">
+      ${esc(st.owner2Name||"")}<br>
+      ${esc(st.owner2Phone||"")}
+    </div>
+  </div>
+</div>
 
+<div id="printContent">${cleanContent}</div>
       
 
       <div class="stampArea">
