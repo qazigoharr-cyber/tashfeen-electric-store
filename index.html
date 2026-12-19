@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,6 +142,7 @@ function saveProduct(){let name=val("pName");if(!name)return alert(msg("Enter it
 function clearProduct(){["pId","pName","pModel","pBuy","pSell","pQty","pCustom"].forEach(x=>set(x,""));set("pMin",2);set("pWarranty","0")}
 function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;["pId","pName","pModel","pBuy","pSell","pQty","pMin","pWarranty","pCustom"].forEach((x,i)=>set(x,[p.id,p.name,p.model,p.buy,p.sell,p.qty,p.min,p.warranty,p.custom][i]));show("products")}
 function deleteProduct(id){if(confirm(msg("Delete product?","کیا سامان حذف کرنا ہے؟"))){db.products=db.products.filter(p=>p.id!==id);save();renderProducts();fillSelects()}}
+
 function warrantyLabel(p){return warrantyText(p.warranty,p.custom)}
 function renderProducts(){let q=val("productSearch").toLowerCase();document.getElementById("productRows").innerHTML=db.products.filter(p=>(p.name+" "+p.model).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.model)}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td><td>${p.qty}</td><td>${warrantyLabel(p)}</td><td><button onclick="editProduct('${p.id}')">${msg("Edit","ترمیم")}</button><button class="red" onclick="deleteProduct('${p.id}')">X</button></td></tr>`).join("")}
 
