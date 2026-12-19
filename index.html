@@ -233,7 +233,21 @@ function renderWarranties(){let q=val("wSearch").toLowerCase();document.getEleme
 
 function printWarranty(id){let w=db.warranties.find(x=>x.id===id);if(!w)return;printPage(`<h2>${esc(db.settings.name||"Tashfeen Electric & Electronics Store")}</h2><h3>PRODUCT WARRANTY CARD</h3><p>Customer: ${esc(w.customer)}</p><p>Mobile: ${esc(w.phone)}</p><p>Product: ${esc(w.product)}</p><p>Model: ${esc(w.model)}</p><p>Serial: ${esc(w.serial||"-")}</p><p>Bill: ${w.bill}</p><p>Period: ${warrantyText(w.period,w.custom,w.days)}</p><p>Start: ${w.start}</p><p>Expiry: ${w.expiry}</p><p>Warranty subject to company terms and conditions.</p><p>Customer Signature: __________ Shop Stamp: __________</p>`)}
 
-function printBill(s){let st=db.settings,items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join(""),ws=db.warranties.filter(w=>w.bill===s.id),contacts=[st.phone1,st.phone2,st.phone3,st.phone4].filter(Boolean).join(" | ");printPage(`<h2>${esc(st.name||"Tashfeen Electric & Electronics Store")}</h2><p>${esc(st.address||"")}</p><p>${esc(contacts)}</p><p>${esc(st.email||"")}</p><hr><h3>SALE BILL</h3><p>Bill: ${s.id} | Date: ${s.date}</p><p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table><p>Subtotal: ${money(s.subtotal)}</p><p>Discount: ${money(s.discount)}</p><h3>Grand Total: ${money(s.total)}</h3><p>Received: ${money(s.received)} | Due: ${money(s.due)}</p><h3>Warranty Details</h3>${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}<p>${esc(st.note||"Thank you for shopping!")}</p>`)}
+  function printBill(s){
+let st=db.settings;
+let items=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td></tr>`).join("");
+let ws=db.warranties.filter(w=>w.bill===s.id);
+printPage(`<h3>SALE BILL</h3>
+<p>Bill: ${s.id} | Date: ${s.date}</p>
+<p>Customer: ${esc(s.customer)} | Mobile: ${esc(s.phone)}</p>
+<table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>${items}</table>
+<p>Subtotal: ${money(s.subtotal)}</p>
+<p>Discount: ${money(s.discount)}</p>
+<h3>Grand Total: ${money(s.total)}</h3>
+<p>Received: ${money(s.received)} | Due: ${money(s.due)}</p>
+<h3>Warranty Details</h3>
+${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom,w.days)} — Expiry: ${w.expiry}</p>`).join(""):"No warranty on this bill"}`);
+}
 
 
 function printPage(content){
