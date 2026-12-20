@@ -510,8 +510,7 @@ function printPage(content){
   w.document.close();
 }
 
-
-}reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
+function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
 
 function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross+otherIncome-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
