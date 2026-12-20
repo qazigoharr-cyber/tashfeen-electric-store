@@ -251,6 +251,7 @@ ${ws.length?ws.map(w=>`<p>${esc(w.product)} — ${warrantyText(w.period,w.custom
 
 
 
+
 function printPage(content){
   const w=window.open("","_blank");
   if(!w)return alert(msg(
@@ -277,31 +278,167 @@ function printPage(content){
       <title>${esc(shop)} - Print</title>
       <style>
         *{box-sizing:border-box}
-        body{font-family:Arial,sans-serif;color:#243746;margin:0;padding:20px;background:#fff}
-        .printControls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px;margin-bottom:18px;background:#eef3f7;border-radius:8px}
-        .printControls button{border:0;border-radius:6px;padding:12px 18px;color:white;font-weight:bold;cursor:pointer;background:#176b87}
+        body{
+          font-family:Arial,sans-serif;
+          color:#243746;
+          margin:0;
+          padding:20px;
+          background:#fff
+        }
+        .printControls{
+          display:flex;
+          gap:10px;
+          justify-content:center;
+          flex-wrap:wrap;
+          padding:12px;
+          margin-bottom:18px;
+          background:#eef3f7;
+          border-radius:8px
+        }
+        .printControls button{
+          border:0;
+          border-radius:6px;
+          padding:12px 18px;
+          color:white;
+          font-weight:bold;
+          cursor:pointer;
+          background:#176b87
+        }
         .printControls .black{background:#333}
-        .printHeader{text-align:center;border-bottom:3px solid #176b87;padding-bottom:12px;margin-bottom:18px}
-        .printHeader h2{color:#12304a;margin:5px}
-        .printHeader p{margin:5px}
+        .printHeader{
+          text-align:center;
+          border-bottom:3px solid #176b87;
+          padding-bottom:12px;
+          margin-bottom:14px
+        }
+        .printHeader h1{
+          color:#12304a;
+          font-size:23px;
+          margin:5px 0
+        }
+        .printHeader h2{
+          color:#176b87;
+          font-size:16px;
+          margin:5px 0
+        }
+        .systemTitle{
+          font-size:11px;
+          letter-spacing:1px;
+          color:#666;
+          margin-top:5px
+        }
+        .proprietorBox{
+          border:1px solid #b9c5ce;
+          border-radius:8px;
+          padding:12px;
+          margin:14px 0
+        }
+        .proprietorTitle{
+          text-align:center;
+          color:#176b87;
+          font-weight:bold;
+          font-size:15px;
+          margin-bottom:12px
+        }
+        .owners{
+          display:flex;
+          justify-content:space-between;
+          gap:15px
+        }
+        .owner{
+          width:50%;
+          line-height:1.8;
+          font-size:13px
+        }
+        .addressBox{
+          border:1px solid #b9c5ce;
+          border-radius:8px;
+          padding:10px;
+          margin:14px 0 18px;
+          text-align:center
+        }
+        .addressTitle{
+          font-weight:bold;
+          color:#176b87;
+          margin-bottom:5px
+        }
+        .addressText{
+          font-size:13px;
+          line-height:1.6
+        }
+        .shopPhones{
+          font-size:12px;
+          margin-top:6px
+        }
         h2{text-align:center;color:#12304a}
         h3{color:#176b87}
-        table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px}
-        th,td{border:1px solid #b9c5ce;padding:8px;text-align:center}
-        th{background:#dcecf3!important;color:#12304a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-        .owners{display:flex;justify-content:space-between;gap:15px;margin:20px 0;font-size:13px}
-        .owner{width:50%;line-height:1.8}
-        .stampArea{display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px;gap:20px}
-        .stamp{width:105px;height:105px;border:3px solid #176b87;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:11px;font-weight:bold;color:#176b87;transform:rotate(-8deg)}
-        .signature{width:160px;text-align:center;font-size:12px}
-        .signatureLine{border-top:1px solid #333;margin-bottom:6px}
-        .printFooter{text-align:center;border-top:1px solid #aaa;padding-top:10px;margin-top:25px;font-size:12px}
+        table{
+          width:100%;
+          border-collapse:collapse;
+          margin:12px 0;
+          font-size:12px
+        }
+        th,td{
+          border:1px solid #b9c5ce;
+          padding:8px;
+          text-align:center
+        }
+        th{
+          background:#dcecf3!important;
+          color:#12304a;
+          -webkit-print-color-adjust:exact;
+          print-color-adjust:exact
+        }
+        .stampArea{
+          display:flex;
+          justify-content:space-between;
+          align-items:flex-end;
+          margin-top:35px;
+          gap:20px
+        }
+        .stamp{
+          width:105px;
+          height:105px;
+          border:3px solid #176b87;
+          border-radius:50%;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          text-align:center;
+          padding:10px;
+          font-size:11px;
+          font-weight:bold;
+          color:#176b87;
+          transform:rotate(-8deg)
+        }
+        .signature{
+          width:160px;
+          text-align:center;
+          font-size:12px
+        }
+        .signatureLine{
+          border-top:1px solid #333;
+          margin-bottom:6px
+        }
+        .printFooter{
+          text-align:center;
+          border-top:1px solid #aaa;
+          padding-top:10px;
+          margin-top:25px;
+          font-size:12px
+        }
         @page{size:auto;margin:12mm}
         @media print{
           body{padding:0}
           .printControls{display:none!important}
-          body.colourPrint{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-          body.bwPrint{filter:grayscale(100%);-webkit-filter:grayscale(100%)}
+          body.colourPrint{
+            -webkit-print-color-adjust:exact;
+            print-color-adjust:exact
+          }
+          body.bwPrint{
+            filter:grayscale(100%);
+            -webkit-filter:grayscale(100%)
+          }
         }
         @media(max-width:600px){
           body{padding:8px}
@@ -317,27 +454,32 @@ function printPage(content){
       </div>
 
       <div class="printHeader">
-        <h2>${esc(shop)}</h2>
-        <p>${esc(st.address||"")}</p>
-        <p>${phones}</p>
+        <h1>${esc(shop)}</h1>
+        <h2>Electric &amp; Electronics Store</h2>
+        <div class="systemTitle">BUSINESS MANAGEMENT SYSTEM</div>
       </div>
 
-<div style="margin:12px 0;font-size:13px;text-align:center">
-  <strong>Proprietor</strong>
-  <div class="owners" style="margin-top:8px">
-    <div class="owner" style="text-align:left">
-      ${esc(st.owner1Name||"")}<br>
-      ${esc(st.owner1Phone||"")}
-    </div>
-    <div class="owner" style="text-align:right">
-      ${esc(st.owner2Name||"")}<br>
-      ${esc(st.owner2Phone||"")}
-    </div>
-  </div>
-</div>
+      <div class="proprietorBox">
+        <div class="proprietorTitle">PROPRIETORS</div>
+        <div class="owners">
+          <div class="owner" style="text-align:left">
+            <strong>${esc(st.owner1Name||"")}</strong><br>
+            ${esc(st.owner1Phone||"")}
+          </div>
+          <div class="owner" style="text-align:right">
+            <strong>${esc(st.owner2Name||"")}</strong><br>
+            ${esc(st.owner2Phone||"")}
+          </div>
+        </div>
+      </div>
 
-<div id="printContent">${cleanContent}</div>
+      <div class="addressBox">
+        <div class="addressTitle">SHOP ADDRESS</div>
+        <div class="addressText">${esc(st.address||"")}</div>
+        <div class="shopPhones">${phones}</div>
+      </div>
 
+      <div id="printContent">${cleanContent}</div>
 
       <div class="stampArea">
         <div class="stamp">${esc(shop)}</div>
@@ -368,15 +510,8 @@ function printPage(content){
   w.document.close();
 }
 
-function renderRecords(){document.getElementById("recordRows").innerHTML=db.sales.slice().reverse().map(s=>`<tr><td>${s.date}</td><td>${s.id}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.received)}</td><td>${money(s.due)}</td><td><button onclick="printBill(db.sales.find(x=>x.id==='${s.id}'))">Print</button><button onclick="sendWhatsApp('${s.id}')">WhatsApp</button></td></tr>`).join("");document.getElementById("purchaseRows").innerHTML=db.purchases.slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.product)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td>${money(p.total)}</td><td>${esc(p.supplier||"")}</td><td>${money(p.paid||0)}</td><td>${money(p.due??(p.total-(p.paid||0)))}</td></tr>`).join("")}
 
-function sendWhatsApp(id){let s=db.sales.find(x=>x.id===id);if(!s)return;let p=cleanPhone(s.phone);if(p.startsWith("0"))p="92"+p.slice(1);let t=`Tashfeen Electric & Electronics Store\nBill: ${s.id}\nCustomer: ${s.customer}\nTotal: ${s.total}\nReceived: ${s.received}\nDue: ${s.due}`;if(!p)return alert(t);window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
-
-function updateEntryCategories(){let type=val("entryType"),el=document.getElementById("entryCategory"),cats=type==="expense"?["rent","electricity","labour","transport","repair","otherExpense"]:["otherIncomeCategory"];el.innerHTML=cats.map(k=>`<option value="${k}">${tr(k)}</option>`).join("")}
-
-function addEntry(){let date=val("entryDate")||today(),type=val("entryType"),category=val("entryCategory"),amount=num("entryAmount"),note=val("entryNote");if(!date||amount<=0)return alert(msg("Enter a valid date and amount","درست تاریخ اور رقم لکھیں"));db.entries=db.entries||[];db.entries.push({id:"E"+Date.now(),date,type,category,amount,note});save();renderAccounts();set("entryAmount","");set("entryNote","");alert(msg("Entry saved","اندراج محفوظ ہوگیا"))}
-
-function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
+}eportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
 
 function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRange(),sales=db.sales.filter(x=>inReportRange(x.date,range,period)),payments=db.payments.filter(x=>inReportRange(x.date,range,period)),purchases=db.purchases.filter(x=>inReportRange(x.date,range,period)),supplierPays=db.supplierPayments.filter(x=>inReportRange(x.date,range,period)),entries=(db.entries||[]).filter(x=>inReportRange(x.date,range,period));let revenue=sales.reduce((a,x)=>a+(Number(x.total)||0),0),received=sales.reduce((a,x)=>a+(Number(x.received)||0),0),credit=sales.reduce((a,x)=>a+(Number(x.due)||0),0),recovery=payments.reduce((a,x)=>a+(Number(x.amount)||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(Number(x.total)||0),0),supplierPaid=supplierPays.reduce((a,x)=>a+(Number(x.amount)||0),0),expense=entries.filter(x=>x.type==="expense").reduce((a,x)=>a+(Number(x.amount)||0),0),otherIncome=entries.filter(x=>x.type==="income").reduce((a,x)=>a+(Number(x.amount)||0),0),cogs=sales.reduce((a,s)=>a+(s.items||[]).reduce((b,x)=>b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0),gross=revenue-cogs,net=gross+otherIncome-expense;return {range,period,sales,payments,purchases,supplierPays,entries,revenue,received,credit,recovery,purchaseTotal,supplierPaid,expense,otherIncome,cogs,gross,net,cashIn:received+recovery+otherIncome}}
