@@ -509,7 +509,60 @@ function printPage(content){
 
   w.document.close();
 }
+function updateEntryCategories(){
+  const type=val("entryType")||"expense";
+  const el=document.getElementById("entryCategory");
+  if(!el)return;
 
+  const categories=type==="expense"
+    ? ["rent","electricity","labour","transport","repair","otherExpense"]
+    : ["otherIncomeCategory"];
+
+  const old=el.value;
+
+  el.innerHTML=categories.map(k=>
+    `<option value="${k}">${tr(k)}</option>`
+  ).join("");
+
+  if(categories.includes(old))el.value=old;
+}
+
+function addEntry(){
+  const date=val("entryDate")||today();
+  const type=val("entryType");
+  const category=val("entryCategory");
+  const amount=num("entryAmount");
+  const note=val("entryNote");
+
+  if(!category || amount<=0){
+    return alert(msg(
+      "Enter a valid amount and category",
+      "درست رقم اور مد منتخب کریں"
+    ));
+  }
+
+  db.entries=db.entries||[];
+
+  db.entries.push({
+    id:"E"+Date.now(),
+    date,
+    type,
+    category,
+    amount,
+    note
+  });
+
+  save();
+  refresh();
+
+  set("entryAmount","");
+  set("entryNote","");
+
+  alert(msg(
+    "Entry saved successfully",
+    "اندراج محفوظ ہوگیا"
+  ));
+}
 function reportRange(){let d=val("reportDate")||today(),period=val("reportPeriod")||"day";return period==="year"?d.slice(0,4):period==="month"?d.slice(0,7):d}
 function inReportRange(date,r,period){return period==="year"?String(date||"").slice(0,4)===r:period==="month"?String(date||"").slice(0,7)===r:String(date||"")===r}
 
