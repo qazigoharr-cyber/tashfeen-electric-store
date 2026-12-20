@@ -518,7 +518,40 @@ function getAccountReport(){let period=val("reportPeriod")||"day",range=reportRa
 function renderAccounts(){if(!document.getElementById("reportSummary"))return;let r=getAccountReport(),cards=[["salesRevenue",r.revenue],["cashAtSale",r.received],["creditSales",r.credit],["oldDueRecovery",r.recovery],["otherIncome",r.otherIncome],["cashIn",r.cashIn],["purchasesTotal",r.purchaseTotal],["supplierPaymentsTotal",r.supplierPaid],["totalExpenses",r.expense],["costOfGoods",r.cogs],["grossProfit",r.gross],["netProfit",r.net]];document.getElementById("reportSummary").innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${tr(k)}</span><b>${money(v)}</b></div>`).join("");document.getElementById("entryRows").innerHTML=(db.entries||[]).slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==="expense"?tr("expense"):tr("otherIncome")}</td><td>${tr(x.category)||esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note||"")}</td></tr>`).join("")||`<tr><td colspan="5">${msg("No entries yet","ابھی کوئی اندراج نہیں")}</td></tr>`}
 
 function printAccountsReport(){let r=getAccountReport(),title=r.period==="day"?"Daily":r.period==="month"?"Monthly":"Yearly",rows=[["Sales Revenue",r.revenue],["Received at Sale",r.received],["Credit Sales",r.credit],["Old Due Recovery",r.recovery],["Other Income",r.otherIncome],["Cash Collected",r.cashIn],["Purchases",r.purchaseTotal],["Supplier Payments",r.supplierPaid],["Expenses",r.expense],["Cost of Goods Sold",r.cogs],["Gross Profit",r.gross],["Net Profit",r.net]].map(x=>`<tr><td>${x[0]}</td><td>${money(x[1])}</td></tr>`).join("");printPage(`<h2>Tashfeen Electric & Electronics Store</h2><h3>${title} Business Report</h3><p>Period: ${esc(r.range)}</p><table><tr><th>Particulars</th><th>Amount</th></tr>${rows}</table><p>Note: Old due recovery is shown separately and is not counted again as sales revenue. Supplier payments are cash flow, not an additional expense in profit calculation.</p>`)}
+function renderRecords(){
+  let sales=db.sales||[];
+  let purchases=db.purchases||[];
 
+  document.getElementById("recordRows").innerHTML=
+    sales.slice().reverse().map(s=>`
+      <tr>
+        <td>${esc(s.date||"")}</td>
+        <td>${esc(s.id||"")}</td>
+        <td>${esc(s.customer||"")}</td>
+        <td>${money(s.total)}</td>
+        <td>${money(s.received)}</td>
+        <td>${money(s.due)}</td>
+        <td><button onclick="reprintBill('${s.id}')">Print</button></td>
+      </tr>`).join("");
+
+  document.getElementById("purchaseRows").innerHTML=
+    purchases.slice().reverse().map(p=>`
+      <tr>
+        <td>${esc(p.date||"")}</td>
+        <td>${esc(p.product||"")}</td>
+        <td>${p.qty||0}</td>
+        <td>${money(p.price)}</td>
+        <td>${money(p.total)}</td>
+        <td>${esc(p.supplier||"")}</td>
+        <td>${money(p.paid)}</td>
+        <td>${money(p.due)}</td>
+      </tr>`).join("");
+}
+
+function reprintBill(id){
+  let s=db.sales.find(x=>x.id===id);
+  if(s)printBill(s);
+}
 function refresh(){dashboard();renderProducts();renderCart();renderCustomers();renderSuppliers();renderWarranties();renderRecords();loadSettings();fillSelects();if(document.getElementById("entryDate")&&!val("entryDate"))set("entryDate",today());if(document.getElementById("reportDate")&&!val("reportDate"))set("reportDate",today());updateEntryCategories();renderAccounts()}
 
 function dashboard(){let low=db.products.filter(p=>p.qty<=p.min),put=(id,v)=>document.getElementById(id).textContent=v;put("dProducts",db.products.length);put("dStock",db.products.reduce((s,p)=>s+p.qty,0));put("dPurchase",money(db.products.reduce((s,p)=>s+p.qty*p.buy,0)));put("dSaleValue",money(db.products.reduce((s,p)=>s+p.qty*p.sell,0)));put("dSales",money(db.sales.reduce((s,x)=>s+x.total,0)));put("dDue",money(getCustomerBalances().reduce((s,c)=>s+c.due,0)));put("dSupplierDue",money(getSupplierBalances().reduce((s,c)=>s+c.due,0)));put("dWarranty",db.warranties.filter(w=>w.expiry>=today()).length);put("dLow",low.length);document.getElementById("lowList").innerHTML=low.map(p=>`<p>${esc(p.name)} — ${p.qty}</p>`).join("")||msg("No low stock items","کم اسٹاک والی کوئی چیز نہیں")}
