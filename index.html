@@ -31,6 +31,90 @@ footer{text-align:center;padding:20px}
 @media(max-width:500px){.grid{grid-template-columns:1fr}}
 @media print{nav,.noprint,header{display:none!important}.panel{box-shadow:none}}
 #loginGate{max-width:430px;margin:8vh auto;padding:22px;background:#fff;border-radius:14px;box-shadow:0 8px 28px #12304a22}#loginGate h2{text-align:center;color:#12304a}#loginGate input{margin:7px 0 12px}#logoutBtn{margin-left:auto;background:#8b2635}body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,body:not(.sessionOn)>footer{display:none!important}
+.dash-welcome{
+  background:linear-gradient(120deg,#102b43,#176b87);
+  color:white;
+  padding:22px;
+  border-radius:15px;
+  margin:13px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  box-shadow:0 5px 18px #12304a20
+}
+.dash-welcome h2{margin:0 0 5px;color:white}
+.dash-welcome p{margin:0;color:#e0f1f8}
+.dash-date{
+  background:#ffffff20;
+  border:1px solid #ffffff50;
+  padding:9px 14px;
+  border-radius:9px;
+  font-weight:bold
+}
+.dash-heading{
+  font-size:17px;
+  font-weight:800;
+  color:#12304a;
+  margin:22px 2px 11px
+}
+.dash-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:15px
+}
+.dash-card{
+  background:white;
+  border:1px solid #e3ebf1;
+  border-radius:13px;
+  padding:17px 14px;
+  min-width:0;
+  box-shadow:0 4px 14px #102b4309;
+  border-left:4px solid #176b87
+}
+.dash-card span{
+  display:block;
+  font-size:13px;
+  color:#607382;
+  font-weight:700
+}
+.dash-card b{
+  display:block;
+  font-size:21px;
+  color:#12304a;
+  margin:9px 0;
+  overflow-wrap:anywhere
+}
+.dash-card small{color:#84939e;font-size:11px}
+.green-card{border-left-color:#16834b}
+.purple-card{border-left-color:#8054b8}
+.orange-card{border-left-color:#d18a24}
+.red-card{border-left-color:#c0392b}
+.teal-card{border-left-color:#159c9c}
+.dash-bottom-grid{
+  display:grid;
+  grid-template-columns:1fr 1.4fr;
+  gap:12px
+}
+#lowList p{
+  padding:10px;
+  background:#fff5e9;
+  border-left:4px solid #d18a24;
+  border-radius:7px;
+  margin:7px 0
+}
+@media(max-width:650px){
+  .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-bottom-grid{grid-template-columns:1fr}
+  .dash-card{padding:13px 10px}
+  .dash-card b{font-size:18px}
+}
+@media(max-width:360px){
+  .dash-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -40,9 +124,126 @@ footer{text-align:center;padding:20px}
 <button data-section="dashboard" onclick="show('dashboard')" data-t="dashboard">Dashboard</button><button data-section="products" onclick="show('products')" data-t="products">Products</button><button data-section="sales" onclick="show('sales')" data-t="sales">Sale / Bill</button><button data-section="purchase" onclick="show('purchase')" data-t="purchase">Purchase</button><button data-section="customers" onclick="show('customers')" data-t="customers">Customers</button><button data-section="suppliers" onclick="show('suppliers')" data-t="suppliers">Suppliers</button><button data-section="warranties" onclick="show('warranties')" data-t="warranties">Warranty</button><button data-section="records" onclick="show('records')" data-t="records">Records</button><button data-section="accounts" onclick="show('accounts')" data-t="accounts">Income & Expense</button><button data-section="settings" onclick="show('settings')" data-t="settings">Settings</button><button onclick="toggleLang()" id="langButton">اردو</button><button id="logoutBtn" onclick="appLogout()">Logout</button>
 </nav>
 <main>
-<section id="dashboard"><div class="panel"><h3 data-t="dashboard">Dashboard</h3><div class="grid">
-<div class="stat"><span data-t="totalProducts">Total Products</span><b id="dProducts">0</b></div><div class="stat"><span data-t="stockQty">Stock Quantity</span><b id="dStock">0</b></div><div class="stat"><span data-t="purchaseValue">Purchase Value</span><b id="dPurchase">0</b></div><div class="stat"><span data-t="stockSaleValue">Stock Sale Value</span><b id="dSaleValue">0</b></div><div class="stat"><span data-t="totalSales">Total Sales</span><b id="dSales">0</b></div><div class="stat"><span data-t="customerDue">Customer Due</span><b id="dDue">0</b></div><div class="stat"><span data-t="supplierDue">Supplier Due</span><b id="dSupplierDue">0</b></div><div class="stat"><span data-t="activeWarranty">Active Warranties</span><b id="dWarranty">0</b></div><div class="stat"><span data-t="lowStock">Low Stock Items</span><b id="dLow">0</b></div>
-</div></div><div class="panel"><h3 data-t="lowStockAlert">Low Stock Alert</h3><div id="lowList"></div></div></section>
+
+<section id="dashboard">
+  <div class="dash-welcome">
+    <div>
+      <h2>Business Dashboard</h2>
+      <p>Welcome to Tashfeen Electric & Electronics Store</p>
+    </div>
+    <div class="dash-date" id="dashDate">Today</div>
+  </div>
+
+  <div class="dash-heading">Business Overview</div>
+  <div class="dash-grid">
+    <div class="dash-card blue-card">
+      <span>Total Sales</span>
+      <b id="dSales">0</b>
+      <small>All recorded sales</small>
+    </div>
+    <div class="dash-card green-card">
+      <span>Gross Profit</span>
+      <b id="dGross">0</b>
+      <small>Sales minus cost of goods</small>
+    </div>
+    <div class="dash-card purple-card">
+      <span>Net Profit</span>
+      <b id="dNet">0</b>
+      <small>After expenses and other income</small>
+    </div>
+    <div class="dash-card orange-card">
+      <span>Customer Due</span>
+      <b id="dDue">0</b>
+      <small>Remaining customer balance</small>
+    </div>
+    <div class="dash-card red-card">
+      <span>Supplier Due</span>
+      <b id="dSupplierDue">0</b>
+      <small>Remaining supplier balance</small>
+    </div>
+    <div class="dash-card teal-card">
+      <span>Today's Sales</span>
+      <b id="dTodaySales">0</b>
+      <small>Sales recorded today</small>
+    </div>
+  </div>
+
+  <div class="dash-heading">Payment Collection</div>
+  <div class="dash-grid payment-grid">
+    <div class="dash-card">
+      <span>Cash Received</span>
+      <b id="dCash">0</b>
+    </div>
+    <div class="dash-card">
+      <span>EasyPaisa Received</span>
+      <b id="dEasy">0</b>
+    </div>
+    <div class="dash-card">
+      <span>JazzCash Received</span>
+      <b id="dJazz">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Bank Received</span>
+      <b id="dBank">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Old Due Recovery</span>
+      <b id="dRecovery">0</b>
+    </div>
+  </div>
+
+  <div class="dash-heading">Stock Information</div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <span>Total Products</span>
+      <b id="dProducts">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Stock Quantity</span>
+      <b id="dStock">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Stock Purchase Value</span>
+      <b id="dPurchase">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Stock Sale Value</span>
+      <b id="dSaleValue">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Active Warranties</span>
+      <b id="dWarranty">0</b>
+    </div>
+    <div class="dash-card">
+      <span>Low Stock Items</span>
+      <b id="dLow">0</b>
+    </div>
+  </div>
+
+  <div class="dash-bottom-grid">
+    <div class="panel">
+      <h3>Low Stock Alert</h3>
+      <div id="lowList"></div>
+    </div>
+    <div class="panel">
+      <h3>Recent Sales</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Due</th>
+            </tr>
+          </thead>
+          <tbody id="dashRecentSales"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="products" class="hidden"><div class="panel"><h3 data-t="addProduct">Add / Update Product</h3><input id="pId" type="hidden"><div class="grid">
 <div><label data-t="itemName">Item Name</label><input id="pName"></div><div><label data-t="model">Company / Model</label><input id="pModel"></div><div><label>Barcode / Product Code</label><div class="actions" style="margin-top:0"><input id="pBarcode" inputmode="numeric" placeholder="Scan or enter barcode"><button type="button" class="gray" onclick="startBarcodeCamera('product')">Camera Scan</button></div></div><div><label data-t="buy">Purchase Price</label><input id="pBuy" type="number" min="0"></div><div><label data-t="sell">Sale Price</label><input id="pSell" type="number" min="0"></div><div><label data-t="qty">Quantity</label><input id="pQty" type="number" min="0"></div><div><label data-t="minimum">Low Stock Alert</label><input id="pMin" type="number" value="2"></div><div><label data-t="warranty">Warranty Period</label><select id="pWarranty"><option value="0" data-t="none">No Warranty</option><option value="6" data-t="six">6 Months</option><option value="12" data-t="year">1 Year</option><option value="24" data-t="two">2 Years</option><option value="36" data-t="three">3 Years</option><option value="custom" data-t="custom">Custom Days</option></select></div><div><label data-t="customDays">Custom Warranty Days</label><input id="pCustom" type="number"></div>
 </div><div class="actions"><button class="green" onclick="saveProduct()" data-t="save">Save Product</button><button class="gray" onclick="clearProduct()" data-t="clear">Clear</button></div></div>
@@ -141,7 +342,111 @@ async function startBarcodeCamera(target){barcodeTarget=target||"sale";if(!("Bar
 function stopBarcodeCamera(){if(barcodeFrame)cancelAnimationFrame(barcodeFrame);barcodeFrame=null;if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}let v=document.getElementById("barcodeVideo");if(v){v.pause();v.srcObject=null}let m=document.getElementById("scannerModal");m.classList.add("hidden");m.style.display="none"}
 
 function refresh(){dashboard();renderProducts();renderCart();renderCustomers();renderSuppliers();renderWarranties();renderRecords();loadSettings();fillSelects();if(document.getElementById("entryDate")&&!val("entryDate"))set("entryDate",today());if(document.getElementById("reportDate")&&!val("reportDate"))set("reportDate",today());updateEntryCategories();renderAccounts()}
-function dashboard(){let low=db.products.filter(p=>p.qty<=p.min),put=(id,v)=>document.getElementById(id).textContent=v;put("dProducts",db.products.length);put("dStock",db.products.reduce((s,p)=>s+p.qty,0));put("dPurchase",money(db.products.reduce((s,p)=>s+p.qty*p.buy,0)));put("dSaleValue",money(db.products.reduce((s,p)=>s+p.qty*p.sell,0)));put("dSales",money(db.sales.reduce((s,x)=>s+x.total,0)));put("dDue",money(getCustomerBalances().reduce((s,c)=>s+c.due,0)));put("dSupplierDue",money(getSupplierBalances().reduce((s,c)=>s+c.due,0)));put("dWarranty",db.warranties.filter(w=>w.expiry>=today()).length);put("dLow",low.length);document.getElementById("lowList").innerHTML=low.map(p=>`<p>${esc(p.name)} — ${p.qty}</p>`).join("")||msg("No low stock items","کم اسٹاک والی کوئی چیز نہیں")}
+  
+function dashboard(){
+  let low=db.products.filter(p=>Number(p.qty)<=Number(p.min));
+
+  const put=(id,v)=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=v;
+  };
+
+  const sales=db.sales||[];
+  const todayDate=today();
+
+  const totalSales=sales.reduce((a,s)=>a+(Number(s.total)||0),0);
+
+  const todaySales=sales
+    .filter(s=>s.date===todayDate)
+    .reduce((a,s)=>a+(Number(s.total)||0),0);
+
+  const cogs=sales.reduce((a,s)=>
+    a+(s.items||[]).reduce((b,x)=>
+      b+(Number(x.qty)||0)*(Number(x.buy)||0),0),0);
+
+  const gross=totalSales-cogs;
+
+  const entries=db.entries||[];
+
+  const otherIncome=entries
+    .filter(x=>x.type==="income")
+    .reduce((a,x)=>a+(Number(x.amount)||0),0);
+
+  const expenses=entries
+    .filter(x=>x.type==="expense")
+    .reduce((a,x)=>a+(Number(x.amount)||0),0);
+
+  const net=gross+otherIncome-expenses;
+
+  const receivedByMethod=method=>
+    sales.filter(s=>(s.method||"Cash")===method)
+    .reduce((a,s)=>a+(Number(s.received)||0),0);
+
+  const recovery=(db.payments||[])
+    .reduce((a,p)=>a+(Number(p.amount)||0),0);
+
+  put("dProducts",db.products.length);
+
+  put("dStock",db.products.reduce(
+    (a,p)=>a+(Number(p.qty)||0),0));
+
+  put("dPurchase",money(db.products.reduce(
+    (a,p)=>a+(Number(p.qty)||0)*(Number(p.buy)||0),0)));
+
+  put("dSaleValue",money(db.products.reduce(
+    (a,p)=>a+(Number(p.qty)||0)*(Number(p.sell)||0),0)));
+
+  put("dSales",money(totalSales));
+  put("dGross",money(gross));
+  put("dNet",money(net));
+
+  put("dDue",money(
+    getCustomerBalances().reduce((a,c)=>a+c.due,0)
+  ));
+
+  put("dSupplierDue",money(
+    getSupplierBalances().reduce((a,s)=>a+s.due,0)
+  ));
+
+  put("dTodaySales",money(todaySales));
+  put("dCash",money(receivedByMethod("Cash")));
+  put("dEasy",money(receivedByMethod("Easypaisa")));
+  put("dJazz",money(receivedByMethod("JazzCash")));
+  put("dBank",money(receivedByMethod("Bank")));
+  put("dRecovery",money(recovery));
+
+  put("dWarranty",db.warranties.filter(
+    w=>w.expiry>=todayDate).length);
+
+  put("dLow",low.length);
+
+  put("dashDate",todayDate);
+
+  const lowEl=document.getElementById("lowList");
+
+  if(lowEl){
+    lowEl.innerHTML=low.map(p=>
+      `<p><b>${esc(p.name)}</b> — Remaining Stock: ${Number(p.qty)||0}</p>`
+    ).join("")||msg(
+      "All products have sufficient stock.",
+      "تمام سامان کا اسٹاک مناسب ہے۔"
+    );
+  }
+
+  const recentEl=document.getElementById("dashRecentSales");
+
+  if(recentEl){
+    recentEl.innerHTML=sales.slice().reverse().slice(0,5)
+      .map(s=>`<tr>
+        <td>${esc(s.date)}</td>
+        <td>${esc(s.customer||"Walk-in")}</td>
+        <td>${money(s.total)}</td>
+        <td>${money(s.due)}</td>
+      </tr>`).join("")||
+      `<tr><td colspan="4">No sales recorded yet.</td></tr>`;
+  }
+}
+
 function saveSettings(){db.settings={name:val("shopName"),address:val("shopAddress"),note:val("shopNote"),owner1Name:val("owner1Name"),owner1Phone1:val("owner1Phone1"),owner1Phone2:val("owner1Phone2"),owner1Phone3:val("owner1Phone3"),owner2Name:val("owner2Name"),owner2Phone1:val("owner2Phone1"),owner2Phone2:val("owner2Phone2"),owner2Phone3:val("owner2Phone3")};save();alert(msg("Settings saved","ترتیبات محفوظ ہوگئیں"))}
 function loadSettings(){let s=db.settings||{};set("shopName",s.name||"Tashfeen Electric & Electronics Store");set("shopAddress",s.address);set("shopNote",s.note);set("owner1Name",s.owner1Name);set("owner1Phone1",s.owner1Phone1||s.owner1Phone||"");set("owner1Phone2",s.owner1Phone2);set("owner1Phone3",s.owner1Phone3);set("owner2Name",s.owner2Name);set("owner2Phone1",s.owner2Phone1||s.owner2Phone||"");set("owner2Phone2",s.owner2Phone2);set("owner2Phone3",s.owner2Phone3)}
 
