@@ -1187,21 +1187,80 @@ function printSale(id){
 function startBarcodeCamera(){
   alert("Camera barcode scanning is not enabled. You can enter the barcode manually.");
 }
+
 function initApp(){
-  loadLocal();refresh();
-  if(typeof firebase!=="undefined"&&!firebase.apps.length){
-    try{firebase.initializeApp(firebaseConfig);firebaseAuth=firebase.auth();cloudDB=firebase.firestore();}
-    catch(e){console.warn("Firebase initialization unavailable:",e);}
-  }else if(typeof firebase!=="undefined"){
-    try{firebaseAuth=firebase.auth();cloudDB=firebase.firestore();}
-    catch(e){console.warn(e);}
+  loadLocal();
+
+  if(typeof firebase!=="undefined"){
+    try{
+      if(!firebase.apps.length){
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      firebaseAuth=firebase.auth();
+      cloudDB=firebase.firestore();
+
+      firebaseAuth.onAuthStateChanged(async function(user){
+        if(!user){
+          currentUser=null;
+          currentRole="offline";
+          document.body.classList.remove("sessionOn");
+          $("loginGate").classList.remove("hidden");
+          return;
+        }
+
+        try{
+          const userDoc=await cloudDB
+            .collection("Users")
+            .doc(user.uid)
+            .get();
+
+          if(!userDoc.exists){
+            await firebaseAuth.signOut();
+            $("loginMessage").textContent="User profile not found.";
+            return;
+          }
+
+          const profile=userDoc.data();
+
+          if(profile.active===false || profile.status==="disabled"){
+            await firebaseAuth.signOut();
+            $("loginMessage").textContent="This account is disabled.";
+            return;
+          }
+
+          currentUser=user;
+          currentRole=String(profile.role||"staff").toLowerCase();
+
+          loadLocal();
+          setSession();
+          refresh();
+          show("dashboard");
+
+        }catch(error){
+          console.error("Session restore error:",error);
+          $("loginMessage").textContent=
+            "Session check failed: "+error.message;
+        }
+      });
+
+    }catch(error){
+      console.error("Firebase initialization error:",error);
+    }
   }
+
+  refresh();
+
   if($("purchaseDate"))$("purchaseDate").value=today();
   if($("entryDate"))$("entryDate").value=today();
+
   document.querySelectorAll("[data-t]").forEach(el=>{
-    if(!el.hasAttribute("data-original"))el.setAttribute("data-original",el.textContent);
+    if(!el.hasAttribute("data-original")){
+      el.setAttribute("data-original",el.textContent);
+    }
   });
 }
+
 $("sDiscount")?.addEventListener("input",renderCart);
 $("sPaid")?.addEventListener("input",renderCart);
 $("entryType")?.addEventListener("change",entryTypeChanged);
