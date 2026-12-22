@@ -205,250 +205,253 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <div><label data-t="salePrice">Sale Price</label><input id="sPrice" type="number" min="0" step="0.01"></div>
 </div>
 <div class="actions"><button class="green" onclick="addToCart()" data-t="addToCart">Add to Cart</button><button class="gray" onclick="clearCart()" data-t="clear">Clear Cart</button></div>
-</div>  <div class="panel">
-    <h3 data-t="cart">Sale Cart</h3>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="itemName">Product</th><th data-t="qty">Qty</th><th data-t="price">Price</th><th data-t="total">Total</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="cartRows"></tbody>
-      </table>
-    </div>
-    <div class="grid">
-      <div><label data-t="discount">Discount</label><input id="sDiscount" type="number" min="0" value="0"></div>
-      <div><label data-t="grandTotal">Grand Total</label><h3 id="cartTotal">0</h3></div>
-      <div><label data-t="paid">Paid Amount</label><input id="sPaid" type="number" min="0" value="0"></div>
-      <div>
-        <label data-t="paymentMethod">Payment Method</label>
-        <select id="sPayment">
-          <option value="cash">Cash</option>
-          <option value="easypaisa">EasyPaisa</option>
-          <option value="jazzcash">JazzCash</option>
-          <option value="bank">Bank Transfer</option>
-          <option value="card">Card</option>
-          <option value="online">Online</option>
-          <option value="credit">Credit</option>
-        </select>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="completeSale()" data-t="completeSale">Complete Sale</button>
-      <button class="gray" onclick="clearCart()" data-t="clear">Clear</button>
-    </div>
-  </div>
-</section>
-
-<section id="purchases" class="hidden">
-  <h2 data-t="purchases">Purchases</h2>
-  <div class="panel">
-    <h3 data-t="newPurchase">New Purchase</h3>
-    <div class="grid">
-      <div><label data-t="supplier">Supplier</label><select id="purchaseSupplier"></select></div>
-      <div><label data-t="product">Product</label><select id="purchaseProduct"></select></div>
-      <div><label data-t="qty">Quantity</label><input id="purchaseQty" type="number" min="1" value="1"></div>
-      <div><label data-t="buy">Buy Price</label><input id="purchasePrice" type="number" min="0" step="0.01"></div>
-      <div><label data-t="paid">Paid Amount</label><input id="purchasePaid" type="number" min="0" value="0"></div>
-      <div><label data-t="date">Date</label><input id="purchaseDate" type="date"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="savePurchase()" data-t="save">Save Purchase</button>
-      <button class="gray" onclick="clearPurchase()" data-t="clear">Clear</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3 data-t="purchaseRecords">Purchase Records</h3>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="date">Date</th><th data-t="supplier">Supplier</th><th data-t="product">Product</th><th data-t="qty">Qty</th><th data-t="buy">Buy Price</th><th data-t="total">Total</th><th data-t="paid">Paid</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="purchaseRows"></tbody>
-      </table>
-    </div>
-  </div>
+</div>
+<div class="panel">
+<h3 data-t="cart">Sale Cart</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="itemName">Product</th><th data-t="qty">Qty</th><th data-t="price">Price</th><th data-t="total">Total</th><th data-t="action">Action</th></tr></thead>
+<tbody id="cartRows"></tbody>
+</table>
+</div>
+<div class="grid">
+<div><label data-t="discount">Discount</label><input id="sDiscount" type="number" min="0" value="0"></div>
+<div><label data-t="grandTotal">Grand Total</label><h3 id="cartTotal">0</h3></div>
+<div><label data-t="paid">Paid Amount</label><input id="sPaid" type="number" min="0" value="0"></div>
+<div>
+<label data-t="paymentMethod">Payment Method</label>
+<select id="sPayment">
+<option value="cash">Cash</option>
+<option value="easypaisa">EasyPaisa</option>
+<option value="jazzcash">JazzCash</option>
+<option value="bank">Bank Transfer</option>
+<option value="card">Card</option>
+<option value="online">Online</option>
+<option value="credit">Credit</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button class="green" onclick="completeSale()" data-t="completeSale">Complete Sale</button>
+<button class="gray" onclick="clearCart()" data-t="clear">Clear</button>
+</div>
+<div id="saleLastBillBox" class="panel hidden">
+<strong>Last sale saved successfully.</strong>
+<button class="green" type="button" onclick="printLastSaleBill()">Print Last Bill</button>
+</div>
+</div>
+</section><section id="purchases" class="hidden">
+<h2 data-t="purchases">Purchases</h2>
+<div class="panel">
+<h3 data-t="newPurchase">New Purchase</h3>
+<div class="grid">
+<div><label data-t="supplier">Supplier</label><select id="purchaseSupplier"></select></div>
+<div><label data-t="product">Product</label><select id="purchaseProduct"></select></div>
+<div><label data-t="qty">Quantity</label><input id="purchaseQty" type="number" min="1" value="1"></div>
+<div><label data-t="buy">Buy Price</label><input id="purchasePrice" type="number" min="0" step="0.01"></div>
+<div><label data-t="paid">Paid Amount</label><input id="purchasePaid" type="number" min="0" value="0"></div>
+<div><label data-t="date">Date</label><input id="purchaseDate" type="date"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="savePurchase()" data-t="save">Save Purchase</button>
+<button class="gray" onclick="clearPurchase()" data-t="clear">Clear</button>
+</div>
+</div>
+<div class="panel">
+<h3 data-t="purchaseRecords">Purchase Records</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="date">Date</th><th data-t="supplier">Supplier</th><th data-t="product">Product</th><th data-t="qty">Qty</th><th data-t="buy">Buy Price</th><th data-t="total">Total</th><th data-t="paid">Paid</th><th data-t="action">Action</th></tr></thead>
+<tbody id="purchaseRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="customers" class="hidden">
-  <h2 data-t="customers">Customers</h2>
-  <div class="panel">
-    <h3 data-t="addCustomer">Add Customer</h3>
-    <input type="hidden" id="cId">
-    <div class="grid">
-      <div><label data-t="customerName">Customer Name</label><input id="cName" type="text"></div>
-      <div><label data-t="phone">Phone</label><input id="cPhone" type="tel" placeholder="03XXXXXXXXX"></div>
-      <div><label data-t="address">Address</label><input id="cAddress" type="text"></div>
-      <div><label data-t="openingBalance">Opening Balance (new customer only)</label><input id="cBalance" type="number" min="0" value="0"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="saveCustomer()" data-t="save">Save Customer</button>
-      <button class="gray" onclick="clearCustomer()" data-t="clear">Clear</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3 data-t="customerRecords">Customer Records</h3>
-    <input id="customerSearch" oninput="renderCustomers()" placeholder="Search Customer">
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="customerName">Name</th><th data-t="phone">Phone</th><th data-t="address">Address</th><th data-t="balance">Balance</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="customerRows"></tbody>
-      </table>
-    </div>
-  </div>
+<h2 data-t="customers">Customers</h2>
+<div class="panel">
+<h3 data-t="addCustomer">Add Customer</h3>
+<input type="hidden" id="cId">
+<div class="grid">
+<div><label data-t="customerName">Customer Name</label><input id="cName" type="text"></div>
+<div><label data-t="phone">Phone</label><input id="cPhone" type="tel" placeholder="03XXXXXXXXX"></div>
+<div><label data-t="address">Address</label><input id="cAddress" type="text"></div>
+<div><label data-t="openingBalance">Opening Balance (new customer only)</label><input id="cBalance" type="number" min="0" value="0"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="saveCustomer()" data-t="save">Save Customer</button>
+<button class="gray" onclick="clearCustomer()" data-t="clear">Clear</button>
+</div>
+</div>
+<div class="panel">
+<h3 data-t="customerRecords">Customer Records</h3>
+<input id="customerSearch" oninput="renderCustomers()" placeholder="Search Customer">
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="customerName">Name</th><th data-t="phone">Phone</th><th data-t="address">Address</th><th data-t="balance">Balance</th><th data-t="action">Action</th></tr></thead>
+<tbody id="customerRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="suppliers" class="hidden">
-  <h2 data-t="suppliers">Suppliers</h2>
-  <div class="panel">
-    <h3 data-t="addSupplier">Add Supplier</h3>
-    <input type="hidden" id="supId">
-    <div class="grid">
-      <div><label data-t="supplierName">Supplier Name</label><input id="supName" type="text"></div>
-      <div><label data-t="phone">Phone</label><input id="supPhone" type="tel" placeholder="03XXXXXXXXX"></div>
-      <div><label data-t="address">Address</label><input id="supAddress" type="text"></div>
-      <div><label data-t="openingBalance">Opening Balance (new supplier only)</label><input id="supBalance" type="number" min="0" value="0"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="saveSupplier()" data-t="save">Save Supplier</button>
-      <button class="gray" onclick="clearSupplier()" data-t="clear">Clear</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3 data-t="supplierRecords">Supplier Records</h3>
-    <input id="supplierSearch" oninput="renderSuppliers()" placeholder="Search Supplier">
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="supplierName">Name</th><th data-t="phone">Phone</th><th data-t="address">Address</th><th data-t="balance">Balance</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="supplierRows"></tbody>
-      </table>
-    </div>
-  </div>
+<h2 data-t="suppliers">Suppliers</h2>
+<div class="panel">
+<h3 data-t="addSupplier">Add Supplier</h3>
+<input type="hidden" id="supId">
+<div class="grid">
+<div><label data-t="supplierName">Supplier Name</label><input id="supName" type="text"></div>
+<div><label data-t="phone">Phone</label><input id="supPhone" type="tel" placeholder="03XXXXXXXXX"></div>
+<div><label data-t="address">Address</label><input id="supAddress" type="text"></div>
+<div><label data-t="openingBalance">Opening Balance (new supplier only)</label><input id="supBalance" type="number" min="0" value="0"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="saveSupplier()" data-t="save">Save Supplier</button>
+<button class="gray" onclick="clearSupplier()" data-t="clear">Clear</button>
+</div>
+</div>
+<div class="panel">
+<h3 data-t="supplierRecords">Supplier Records</h3>
+<input id="supplierSearch" oninput="renderSuppliers()" placeholder="Search Supplier">
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="supplierName">Name</th><th data-t="phone">Phone</th><th data-t="address">Address</th><th data-t="balance">Balance</th><th data-t="action">Action</th></tr></thead>
+<tbody id="supplierRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="warranties" class="hidden">
-  <h2 data-t="warranties">Warranties</h2>
-  <div class="panel">
-    <h3 data-t="warrantyRecords">Warranty Records</h3>
-    <input id="warrantySearch" oninput="renderWarranties()" placeholder="Search Warranty">
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="product">Product</th><th>Serial Number</th><th data-t="warranty">Warranty</th><th>Expiry Date</th><th>Status</th></tr></thead>
-        <tbody id="warrantyRows"></tbody>
-      </table>
-    </div>
-  </div>
+<h2 data-t="warranties">Warranties</h2>
+<div class="panel">
+<h3 data-t="warrantyRecords">Warranty Records</h3>
+<input id="warrantySearch" oninput="renderWarranties()" placeholder="Search Warranty">
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="product">Product</th><th>Serial Number</th><th data-t="warranty">Warranty</th><th>Expiry Date</th><th>Status</th></tr></thead>
+<tbody id="warrantyRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="records" class="hidden">
-  <h2 data-t="records">Records</h2>
-  <div class="panel">
-    <h3 data-t="allSales">Sales Records</h3>
-    <input id="recordSearch" oninput="renderRecords()" placeholder="Search Records">
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="paid">Paid</th><th data-t="balance">Due</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="recordRows"></tbody>
-      </table>
-    </div>
-  </div>
+<h2 data-t="records">Records</h2>
+<div class="panel">
+<h3 data-t="allSales">Sales Records</h3>
+<input id="recordSearch" oninput="renderRecords()" placeholder="Search Records">
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="paid">Paid</th><th data-t="balance">Due</th><th data-t="action">Action</th></tr></thead>
+<tbody id="recordRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="accounts" class="hidden">
-  <h2 data-t="accounts">Accounts</h2>
-  <div class="panel">
-    <h3 data-t="newEntry">New Account Entry</h3>
-    <div class="grid">
-      <div>
-        <label data-t="entryType">Entry Type</label>
-        <select id="entryType" onchange="entryTypeChanged()">
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-          <option value="dueRecovery">Old Due Recovery</option>
-          <option value="supplierPayment">Supplier Payment</option>
-        </select>
-      </div>
-      <div><label data-t="description">Description</label><input id="entryDescription" type="text"></div>
-      <div><label data-t="amount">Amount</label><input id="entryAmount" type="number" min="0" step="0.01"></div>
-      <div><label data-t="date">Date</label><input id="entryDate" type="date"></div>
-      <div id="recoveryCustomerWrap" class="hidden">
-        <label>Customer for due recovery</label><select id="recoveryCustomer"></select>
-      </div>
-      <div id="paymentSupplierWrap" class="hidden">
-        <label>Supplier for payment</label><select id="paymentSupplier"></select>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="saveEntry()" data-t="save">Save Entry</button>
-      <button class="gray" onclick="clearEntry()" data-t="clear">Clear</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3 data-t="accountSummary">Account Summary</h3>
-    <div class="grid">
-      <div><label>Gross Profit</label><h3 id="grossProfit">0</h3></div>
-      <div><label>Other Income</label><h3 id="otherIncome">0</h3></div>
-      <div><label>Expenses</label><h3 id="totalExpenses">0</h3></div>
-      <div><label>Net Profit</label><h3 id="netProfit">0</h3></div>
-      <div><label>Old Due Recovery</label><h3 id="oldDueRecovery">0</h3></div>
-      <div><label>Supplier Payments (cash outflow)</label><h3 id="supplierPaymentsTotal">0</h3></div>
-    </div>
-  </div>
-  <div class="panel">
-    <h3 data-t="accountRecords">Account Records</h3>
-    <div class="tablewrap">
-      <table>
-        <thead><tr><th data-t="date">Date</th><th data-t="entryType">Type</th><th data-t="description">Description</th><th data-t="amount">Amount</th><th data-t="action">Action</th></tr></thead>
-        <tbody id="accountRows"></tbody>
-      </table>
-    </div>
-  </div>
+<h2 data-t="accounts">Accounts</h2>
+<div class="panel">
+<h3 data-t="newEntry">New Account Entry</h3>
+<div class="grid">
+<div>
+<label data-t="entryType">Entry Type</label>
+<select id="entryType" onchange="entryTypeChanged()">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+<option value="dueRecovery">Old Due Recovery</option>
+<option value="supplierPayment">Supplier Payment</option>
+</select>
+</div>
+<div><label data-t="description">Description</label><input id="entryDescription" type="text"></div>
+<div><label data-t="amount">Amount</label><input id="entryAmount" type="number" min="0" step="0.01"></div>
+<div><label data-t="date">Date</label><input id="entryDate" type="date"></div>
+<div id="recoveryCustomerWrap" class="hidden">
+<label>Customer for due recovery</label><select id="recoveryCustomer"></select>
+</div>
+<div id="paymentSupplierWrap" class="hidden">
+<label>Supplier for payment</label><select id="paymentSupplier"></select>
+</div>
+</div>
+<div class="actions">
+<button class="green" onclick="saveEntry()" data-t="save">Save Entry</button>
+<button class="gray" onclick="clearEntry()" data-t="clear">Clear</button>
+</div>
+</div>
+<div class="panel">
+<h3 data-t="accountSummary">Account Summary</h3>
+<div class="grid">
+<div><label>Gross Profit</label><h3 id="grossProfit">0</h3></div>
+<div><label>Other Income</label><h3 id="otherIncome">0</h3></div>
+<div><label>Expenses</label><h3 id="totalExpenses">0</h3></div>
+<div><label>Net Profit</label><h3 id="netProfit">0</h3></div>
+<div><label>Old Due Recovery</label><h3 id="oldDueRecovery">0</h3></div>
+<div><label>Supplier Payments (cash outflow)</label><h3 id="supplierPaymentsTotal">0</h3></div>
+</div>
+</div>
+<div class="panel">
+<h3 data-t="accountRecords">Account Records</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th data-t="date">Date</th><th data-t="entryType">Type</th><th data-t="description">Description</th><th data-t="amount">Amount</th><th data-t="action">Action</th></tr></thead>
+<tbody id="accountRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section id="settings" class="hidden">
-  <h2 data-t="settings">Settings</h2>
-  <div class="panel">
-    <h3>Shop Information</h3>
-    <div class="grid">
-      <div><label>Shop Name</label><input id="shopName" value="Tashfeen Electric & Electronics Store"></div>
-      <div><label>Address</label><input id="shopAddress" value="MMK Plaza, near HBL Bank, Main Bazar, Drosh, Chitral"></div>
-      <div><label>Phone 1</label><input id="shopPhone1"></div>
-      <div><label>Phone 2</label><input id="shopPhone2"></div>
-      <div><label>Proprietor 1</label><input id="owner1Name"></div>
-      <div><label>Proprietor 1 Phone</label><input id="owner1Phone"></div>
-      <div><label>Proprietor 2</label><input id="owner2Name"></div>
-      <div><label>Proprietor 2 Phone</label><input id="owner2Phone"></div>
-      <div><label>Email</label><input id="shopEmail"></div>
-      <div><label>Note</label><input id="shopNote"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="saveSettings()">Save Settings</button>
-      <button class="gray" onclick="printShopInfo()">Print Shop Details</button>
-    </div>
-  </div>
-  <div class="panel">
-    <h3>Backup & Restore</h3>
-    <p>اپنے کاروبار کا بیک اپ محفوظ رکھیں۔ Restore کرنے سے موجودہ ڈیٹا تبدیل ہو سکتا ہے۔</p>
-    <div class="actions">
-      <button class="green" onclick="downloadBackup()">Download Backup</button>
-      <button class="gray" onclick="document.getElementById('backupFile').click()">Restore Backup</button>
-      <input id="backupFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(event)">
-    </div>
-    <div class="actions">
-      <button onclick="cloudBackup()">Admin Cloud Backup</button>
-      <button class="gray" onclick="cloudRestore()">Admin Cloud Restore</button>
-    </div>
-    <p id="backupStatus"></p>
-  </div>
-  <div class="panel">
-    <h3>Account Information</h3>
-    <p id="userInfo">Offline Mode</p>
-    <div class="grid">
-      <div><label>Current password (online account)</label><input id="currentPassword" type="password" autocomplete="current-password"></div>
-      <div><label>New password (minimum 6 characters)</label><input id="newPassword" type="password" autocomplete="new-password"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="changeOwnPassword()">Change My Password</button>
-      <button class="gray" onclick="resetStaffPassword()">Admin: Send Staff Password Reset</button>
-      <input id="staffResetEmail" type="email" placeholder="Staff account email">
-    </div>
-    <button class="red" onclick="appLogout()">Logout</button>
-  </div>
+<h2 data-t="settings">Settings</h2>
+<div class="panel">
+<h3>Shop Information</h3>
+<div class="grid">
+<div><label>Shop Name</label><input id="shopName" value="Tashfeen Electric & Electronics Store"></div>
+<div><label>Address</label><input id="shopAddress" value="MMK Plaza, near HBL Bank, Main Bazar, Drosh, Chitral"></div>
+<div><label>Phone 1</label><input id="shopPhone1"></div>
+<div><label>Phone 2</label><input id="shopPhone2"></div>
+<div><label>Proprietor 1</label><input id="owner1Name"></div>
+<div><label>Proprietor 1 Phone</label><input id="owner1Phone"></div>
+<div><label>Proprietor 2</label><input id="owner2Name"></div>
+<div><label>Proprietor 2 Phone</label><input id="owner2Phone"></div>
+<div><label>Email</label><input id="shopEmail"></div>
+<div><label>Note</label><input id="shopNote"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="saveSettings()">Save Settings</button>
+<button class="gray" onclick="printShopInfo()">Print Shop Details</button>
+</div>
+</div>
+<div class="panel">
+<h3>Backup & Restore</h3>
+<p>اپنے کاروبار کا بیک اپ محفوظ رکھیں۔ Restore کرنے سے موجودہ ڈیٹا تبدیل ہو سکتا ہے۔</p>
+<div class="actions">
+<button class="green" onclick="downloadBackup()">Download Backup</button>
+<button class="gray" onclick="document.getElementById('backupFile').click()">Restore Backup</button>
+<input id="backupFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(event)">
+</div>
+<div class="actions">
+<button onclick="cloudBackup()">Admin Cloud Backup</button>
+<button class="gray" onclick="cloudRestore()">Admin Cloud Restore</button>
+</div>
+<p id="backupStatus"></p>
+</div>
+<div class="panel">
+<h3>Account Information</h3>
+<p id="userInfo">Offline Mode</p>
+<div class="grid">
+<div><label>Current password (online account)</label><input id="currentPassword" type="password" autocomplete="current-password"></div>
+<div><label>New password (minimum 6 characters)</label><input id="newPassword" type="password" autocomplete="new-password"></div>
+</div>
+<div class="actions">
+<button class="green" onclick="changeOwnPassword()">Change My Password</button>
+<button class="gray" onclick="resetStaffPassword()">Admin: Send Staff Password Reset</button>
+<input id="staffResetEmail" type="email" placeholder="Staff account email">
+</div>
+<button class="red" onclick="appLogout()">Logout</button>
+</div>
 </section>
 
 </main>
@@ -458,7 +461,9 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>"use strict";const KEY = "tashfeenBusinessV1";
+<script>
+"use strict";
+const KEY = "tashfeenBusinessV1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",
@@ -482,8 +487,7 @@ let cloudDB = null;
 let firebaseAuth = null;
 let isUrdu = false;
 let authInitialCheck = true;
-
-function $(id){return document.getElementById(id)}
+let lastSaleId = null;function $(id){return document.getElementById(id)}
 function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function money(v){return "Rs. "+num(v).toLocaleString("en-PK",{maximumFractionDigits:2})}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -784,8 +788,21 @@ function completeSale(){
       }
     }
   });
-  saveLocal();clearCart();refresh();alert("Sale saved successfully.");
-}function normalizePhone(phone){
+
+  lastSaleId=sale.id;
+  saveLocal();
+  clearCart();
+  refresh();
+  $("saleLastBillBox").classList.remove("hidden");
+  alert("Sale saved successfully. You can now print the bill.");
+}
+
+function printLastSaleBill(){
+  if(!lastSaleId)return alert("No recent sale is available to print.");
+  printSale(lastSaleId);
+}
+
+function normalizePhone(phone){
   let p=String(phone||"").replace(/\D/g,"");
   if(p.startsWith("00"))p=p.slice(2);
   if(p.startsWith("0"))p="92"+p.slice(1);
@@ -841,9 +858,7 @@ function saleSMSBill(id){
   const shop=db.settings?.shopName||"Tashfeen Electric & Electronics Store";
   const msg=`${shop} | Date: ${sale.date} | Customer: ${sale.customer} | Total: ${money(sale.total)} | Paid: ${money(sale.paid)} | Due: ${money(sale.due)}`;
   sendSMS(customer.phone,msg);
-}
-
-function clearCustomer(){
+}function clearCustomer(){
   ["cId","cName","cPhone","cAddress"].forEach(id=>$(id).value="");
   $("cBalance").value=0;
 }
@@ -1192,18 +1207,27 @@ async function cloudRestore(){
 }
 
 async function changeOwnPassword(){
-  if(!firebaseAuth||!firebaseAuth.currentUser)return alert("Online login is required to change your password.");
-  const current=$("currentPassword").value,newPass=$("newPassword").value;
+  const auth=firebaseAuth||(typeof firebase!=="undefined"&&firebase.apps.length?firebase.auth():null);
+  const user=auth?.currentUser;
+  if(!user)return alert("Online login is required to change your password.");
+  const current=$("currentPassword").value;
+  const newPass=$("newPassword").value;
   if(!current||!newPass)return alert("Enter your current and new password.");
   if(newPass.length<6)return alert("New password must be at least 6 characters.");
+  if(!user.email)return alert("This account does not have an email login.");
   try{
-    const user=firebaseAuth.currentUser;
     const credential=firebase.EmailAuthProvider.credential(user.email,current);
     await user.reauthenticateWithCredential(credential);
     await user.updatePassword(newPass);
     $("currentPassword").value="";$("newPassword").value="";
-    alert("Your password has been changed.");
-  }catch(e){alert("Password change failed: "+e.message);}
+    alert("Your password has been changed successfully.");
+  }catch(e){
+    let message=e.message||"Unknown error";
+    if(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")message="Current password is incorrect.";
+    if(e.code==="auth/weak-password")message="New password is too weak. Use at least 6 characters.";
+    if(e.code==="auth/requires-recent-login")message="Please log out, sign in again, then change your password.";
+    alert("Password change failed: "+message);
+  }
 }
 
 async function resetStaffPassword(){
