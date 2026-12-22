@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef3f8;color:#243746;font-family:Inter,Arial,sans-serif;line-height:1.45}
+body.authChecking #loginGate{display:none!important}
 header{background:linear-gradient(120deg,#102b43,#176b87);color:white;text-align:center;padding:22px 17px;box-shadow:0 4px 18px #12304a22}
 nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #102b4312}
 button{background:#176b87;color:white;border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:700;margin:2px;transition:filter .15s,transform .15s}
@@ -61,13 +62,12 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 #lowList p{padding:10px;background:#fff5e9;border-left:4px solid #d18a24;border-radius:7px;margin:7px 0}
 @media(max-width:650px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-bottom-grid{grid-template-columns:1fr}.dash-card{padding:13px 10px}.dash-card b{font-size:18px}}
 @media(max-width:360px){.dash-grid{grid-template-columns:1fr}}
-/* Additional print and warranty styles */
 .print-stamp{width:105px;height:105px;border:3px double #12304a;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:12px;padding:10px}
 .print-sign{min-width:170px;border-top:1px solid #333;padding-top:8px;text-align:center;margin-top:55px}
 @media print{.print-stamp{border-color:#111!important;color:#111!important}}
 </style>
 </head>
-<body>
+<body class="authChecking">
 
 <section id="loginGate">
 <h2>Tashfeen Electric</h2>
@@ -113,7 +113,6 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 </div>
 <div class="dash-date" id="dashDate">Today</div>
 </div>
-
 <div class="dash-heading" data-t="businessOverview">Business Overview</div>
 <div class="dash-grid">
 <div class="dash-card blue-card"><span data-t="totalSales">Total Sales</span><b id="dSales">0</b><small data-t="allRecordedSales">All recorded sales</small></div>
@@ -123,7 +122,6 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <div class="dash-card red-card"><span data-t="supplierDue">Supplier Due</span><b id="dSupplierDue">0</b><small data-t="remainingSupplier">Remaining supplier balance</small></div>
 <div class="dash-card teal-card"><span data-t="todaySales">Today's Sales</span><b id="dTodaySales">0</b><small data-t="salesRecordedToday">Sales recorded today</small></div>
 </div>
-
 <div class="dash-heading" data-t="paymentCollection">Payment Collection</div>
 <div class="dash-grid payment-grid">
 <div class="dash-card"><span data-t="cashReceived">Cash Received</span><b id="dCash">0</b></div>
@@ -132,7 +130,6 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <div class="dash-card"><span data-t="bankReceived">Bank Received</span><b id="dBank">0</b></div>
 <div class="dash-card"><span data-t="oldDueRecovery">Old Due Recovery</span><b id="dRecovery">0</b></div>
 </div>
-
 <div class="dash-heading" data-t="stockInformation">Stock Information</div>
 <div class="dash-grid">
 <div class="dash-card"><span data-t="totalProducts">Total Products</span><b id="dProducts">0</b></div>
@@ -142,21 +139,11 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <div class="dash-card"><span data-t="activeWarranties">Active Warranties</span><b id="dWarranty">0</b></div>
 <div class="dash-card"><span data-t="lowStockItems">Low Stock Items</span><b id="dLow">0</b></div>
 </div>
-
 <div class="dash-bottom-grid">
-<div class="panel">
-<h3 data-t="lowStockAlert">Low Stock Alert</h3>
-<div id="lowList"></div>
-</div>
-<div class="panel">
-<h3 data-t="recentSales">Recent Sales</h3>
-<div class="tablewrap">
-<table>
-<thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="due">Due</th></tr></thead>
-<tbody id="dashRecentSales"></tbody>
-</table>
-</div>
-</div>
+<div class="panel"><h3 data-t="lowStockAlert">Low Stock Alert</h3><div id="lowList"></div></div>
+<div class="panel"><h3 data-t="recentSales">Recent Sales</h3><div class="tablewrap">
+<table><thead><tr><th data-t="date">Date</th><th data-t="customer">Customer</th><th data-t="total">Total</th><th data-t="due">Due</th></tr></thead><tbody id="dashRecentSales"></tbody></table>
+</div></div>
 </div>
 </section>
 
@@ -167,67 +154,58 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <div class="grid">
 <div><label data-t="itemName">Item Name</label><input id="pName"></div>
 <div><label data-t="model">Company / Model</label><input id="pModel"></div>
-<div>
-<label>Barcode / Product Code</label>
-<div class="actions" style="margin-top:0">
+<div><label>Barcode / Product Code</label><div class="actions" style="margin-top:0">
 <input id="pBarcode" inputmode="numeric" placeholder="Scan or enter barcode">
 <button type="button" class="gray" onclick="startBarcodeCamera('product')">Camera Scan</button>
-</div>
-</div>
+</div></div>
 <div><label data-t="buy">Purchase Price</label><input id="pBuy" type="number" min="0"></div>
 <div><label data-t="sell">Sale Price</label><input id="pSell" type="number" min="0"></div>
 <div><label data-t="qty">Quantity</label><input id="pQty" type="number" min="0"></div>
 <div><label data-t="minimum">Low Stock Alert</label><input id="pMin" type="number" value="2"></div>
-<div>
-<label data-t="warranty">Warranty Period</label>
-<select id="pWarranty">
-<option value="0" data-t="none">No Warranty</option>
-<option value="6" data-t="six">6 Months</option>
-<option value="12" data-t="year">1 Year</option>
-<option value="24" data-t="two">2 Years</option>
-<option value="36" data-t="three">3 Years</option>
-<option value="custom" data-t="custom">Custom Days</option>
-</select>
-</div>
+<div><label data-t="warranty">Warranty Period</label><select id="pWarranty">
+<option value="0" data-t="none">No Warranty</option><option value="6" data-t="six">6 Months</option>
+<option value="12" data-t="year">1 Year</option><option value="24" data-t="two">2 Years</option>
+<option value="36" data-t="three">3 Years</option><option value="custom" data-t="custom">Custom Days</option>
+</select></div>
 <div><label data-t="customDays">Custom Warranty Days</label><input id="pCustom" type="number"></div>
 </div>
-<div class="actions">
-<button class="green" onclick="saveProduct()" data-t="save">Save Product</button>
-<button class="gray" onclick="clearProduct()" data-t="clear">Clear</button>
+<div class="actions"><button class="green" onclick="saveProduct()" data-t="save">Save Product</button><button class="gray" onclick="clearProduct()" data-t="clear">Clear</button></div>
 </div>
-</div>
-
 <div class="panel">
 <h3 data-t="allProducts">All Products</h3>
 <input id="productSearch" oninput="renderProducts()" data-ph="searchProduct" placeholder="Search Product">
-<div class="tablewrap">
-<table>
-<thead><tr>
-<th data-t="itemName">Name</th><th data-t="model">Model</th><th>Barcode</th>
-<th data-t="buy">Buy</th><th data-t="sell">Sale</th><th data-t="qty">Stock</th>
-<th data-t="warranty">Warranty</th><th data-t="action">Action</th>
-</tr></thead>
+<div class="tablewrap"><table>
+<thead><tr><th data-t="itemName">Name</th><th data-t="model">Model</th><th>Barcode</th><th data-t="buy">Buy</th><th data-t="sell">Sale</th><th data-t="qty">Stock</th><th data-t="warranty">Warranty</th><th data-t="action">Action</th></tr></thead>
 <tbody id="productRows"></tbody>
-</table>
-</div>
-</div>
-</section><section id="sales" class="hidden">
-  <h2 data-t="sales">Sales</h2>
-  <div class="panel">
-    <h3 data-t="newSale">New Sale</h3>
-    <div class="grid">
-      <div><label data-t="customer">Customer</label><select id="sCustomer"></select></div>
-      <div><label data-t="product">Product</label><select id="sProduct"></select></div>
-      <div><label data-t="qty">Quantity</label><input id="sQty" type="number" min="1" value="1"></div>
-      <div><label data-t="salePrice">Sale Price</label><input id="sPrice" type="number" min="0" step="0.01"></div>
-    </div>
-    <div class="actions">
-      <button class="green" onclick="addToCart()" data-t="addToCart">Add to Cart</button>
-      <button class="gray" onclick="clearCart()" data-t="clear">Clear Cart</button>
-    </div>
-  </div>
+</table></div></div>
+</section>
 
-  <div class="panel">
+<section id="sales" class="hidden">
+<h2 data-t="sales">Sales</h2>
+<div class="panel">
+<h3 data-t="newSale">New Sale</h3>
+<div class="grid">
+<div>
+<label data-t="customer">Customer</label>
+<select id="sCustomer"></select>
+<button type="button" class="green" onclick="openSaleNewCustomer()">+ New Customer</button>
+<div id="saleNewCustomerBox" class="panel hidden">
+<h3>New Customer for This Sale</h3>
+<label>Customer Name</label><input id="saleNewCustomerName">
+<label>Phone</label><input id="saleNewCustomerPhone" type="tel" placeholder="03XXXXXXXXX">
+<label>Address</label><input id="saleNewCustomerAddress">
+<div class="actions">
+<button type="button" class="green" onclick="saveSaleNewCustomer()">Save Customer</button>
+<button type="button" class="gray" onclick="closeSaleNewCustomer()">Cancel</button>
+</div>
+</div>
+</div>
+<div><label data-t="product">Product</label><select id="sProduct"></select></div>
+<div><label data-t="qty">Quantity</label><input id="sQty" type="number" min="1" value="1"></div>
+<div><label data-t="salePrice">Sale Price</label><input id="sPrice" type="number" min="0" step="0.01"></div>
+</div>
+<div class="actions"><button class="green" onclick="addToCart()" data-t="addToCart">Add to Cart</button><button class="gray" onclick="clearCart()" data-t="clear">Clear Cart</button></div>
+</div>  <div class="panel">
     <h3 data-t="cart">Sale Cart</h3>
     <div class="tablewrap">
       <table>
@@ -480,9 +458,7 @@ body:not(.sessionOn)>header,body:not(.sessionOn)>nav,body:not(.sessionOn)>main,b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-<script>"use strict";
-
-const KEY = "tashfeenBusinessV1";
+<script>"use strict";const KEY = "tashfeenBusinessV1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBq0vr68FExbRoIIg2MvS4cnDxQDiEt7GE",
@@ -505,28 +481,34 @@ let currentRole = "offline";
 let cloudDB = null;
 let firebaseAuth = null;
 let isUrdu = false;
+let authInitialCheck = true;
 
 function $(id){return document.getElementById(id)}
 function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function money(v){return "Rs. "+num(v).toLocaleString("en-PK",{maximumFractionDigits:2})}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
 function today(){
   const d=new Date();
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 function emptyDB(){
   return {products:[],customers:[],suppliers:[],sales:[],purchases:[],entries:[],warranties:[],settings:{}};
 }
+
 function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(db));}
   catch(e){alert("Data save error: "+e.message);}
 }
+
 function loadLocal(){
   try{
     const raw=localStorage.getItem(KEY);
     if(raw){const old=JSON.parse(raw);db={...emptyDB(),...old};}
   }catch(e){alert("Saved data could not be read. Do not clear browser data.");}
 }
+
 function refresh(){
   renderDashboard();renderProducts();renderCart();renderCustomers();
   renderSuppliers();renderWarranties();renderRecords();renderPurchases();
@@ -535,6 +517,7 @@ function refresh(){
   if($("entryDate"))$("entryDate").value||=today();
   entryTypeChanged();
 }
+
 function show(id){
   if(id==="purchase")id="purchases";
   document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
@@ -543,24 +526,29 @@ function show(id){
   if(id==="accounts")renderAccounts();
   if(id==="purchases")renderPurchases();
 }
+
 function setSession(){
+  document.body.classList.remove("authChecking");
   document.body.classList.add("sessionOn");
   $("loginGate").classList.add("hidden");
   $("userInfo").textContent=(currentUser?.email||"Offline")+" — "+currentRole;
 }
+
 function appLogout(){
   if(!confirm("Logout from this device?"))return;
   if(firebaseAuth&&firebaseAuth.currentUser)firebaseAuth.signOut().catch(()=>{});
   currentUser=null;currentRole="offline";
-  document.body.classList.remove("sessionOn");
+  document.body.classList.remove("authChecking","sessionOn");
   $("loginGate").classList.remove("hidden");
   $("loginPass").value="";
   $("loginMessage").textContent="Please sign in again.";
 }
+
 function offlineLogin(){
   loadLocal();currentUser={email:"Offline User"};currentRole="offline";
   setSession();refresh();show("dashboard");
 }
+
 async function appLogin(){
   const email=$("loginEmail").value.trim(),password=$("loginPass").value;
   if(!email||!password)return alert("Enter email and password.");
@@ -593,6 +581,7 @@ async function appLogin(){
     alert("Login failed: "+e.message);
   }
 }
+
 function fillSelects(){
   const set=(id,items,placeholder)=>{
     const el=$(id);if(!el)return;
@@ -612,11 +601,44 @@ function fillSelects(){
     if(p)$("sPrice").value=p.sell;
   };
 }
+
+function openSaleNewCustomer(){
+  $("saleNewCustomerBox").classList.remove("hidden");
+  $("saleNewCustomerName").focus();
+}
+
+function closeSaleNewCustomer(){
+  $("saleNewCustomerBox").classList.add("hidden");
+  $("saleNewCustomerName").value="";
+  $("saleNewCustomerPhone").value="";
+  $("saleNewCustomerAddress").value="";
+}
+
+function saveSaleNewCustomer(){
+  const name=$("saleNewCustomerName").value.trim();
+  if(!name)return alert("Enter customer name.");
+  const customer={
+    id:String(Date.now()),
+    name,
+    phone:$("saleNewCustomerPhone").value.trim(),
+    address:$("saleNewCustomerAddress").value.trim(),
+    balance:0
+  };
+  db.customers.push(customer);
+  saveLocal();
+  fillSelects();
+  $("sCustomer").value=customer.id;
+  renderCustomers();
+  closeSaleNewCustomer();
+  alert("Customer added and selected for this sale.");
+}
+
 function warrantyDays(p){
   const w=String(p.warranty||"0");
   if(w==="custom")return Math.max(0,num(p.customDays));
   return Math.max(0,num(w))*30.4375;
 }
+
 function warrantyLabel(p){
   const w=String(p.warranty||"0");
   if(w==="custom")return num(p.customDays)+" Days";
@@ -625,10 +647,12 @@ function warrantyLabel(p){
   if(months%12===0)return (months/12)+(months===12?" Year":" Years");
   return months+" Months";
 }
+
 function clearProduct(){
   ["pId","pName","pModel","pBarcode","pBuy","pSell","pQty","pCustom"].forEach(id=>{if($(id))$(id).value="";});
   $("pMin").value=2;$("pWarranty").value="0";
 }
+
 function saveProduct(){
   const name=$("pName").value.trim(),qty=num($("pQty").value);
   const buy=num($("pBuy").value),sell=num($("pSell").value),min=num($("pMin").value);
@@ -644,6 +668,7 @@ function saveProduct(){
   if(old)Object.assign(old,product);else db.products.push(product);
   saveLocal();clearProduct();refresh();
 }
+
 function renderProducts(){
   const body=$("productRows");if(!body)return;
   const q=($("productSearch")?.value||"").toLowerCase();
@@ -655,6 +680,7 @@ function renderProducts(){
     <button class="red" onclick="deleteProduct('${safe(p.id)}')">Delete</button></td></tr>
   `).join("");
 }
+
 function editProduct(id){
   const p=db.products.find(x=>x.id===id);if(!p)return;
   $("pId").value=p.id;$("pName").value=p.name;$("pModel").value=p.model||"";
@@ -663,6 +689,7 @@ function editProduct(id){
   $("pWarranty").value=p.warranty||"0";$("pCustom").value=p.customDays||"";
   show("products");
 }
+
 function deleteProduct(id){
   const used=db.sales.some(s=>(s.items||[]).some(i=>i.productId===id))||
     db.purchases.some(p=>p.productId===id)||db.warranties.some(w=>w.productId===id);
@@ -670,6 +697,7 @@ function deleteProduct(id){
   if(!confirm("Delete this product?"))return;
   db.products=db.products.filter(p=>p.id!==id);saveLocal();refresh();
 }
+
 function addToCart(){
   const p=db.products.find(x=>x.id===$("sProduct").value);
   const qty=num($("sQty").value),price=num($("sPrice").value);
@@ -681,6 +709,7 @@ function addToCart(){
   else cart.push({productId:p.id,name:p.name,qty,price,cost:p.buy,warranty:p.warranty||"0",customDays:p.customDays||0});
   renderCart();
 }
+
 function renderCart(){
   const body=$("cartRows");if(!body)return;
   body.innerHTML=cart.map((x,i)=>`<tr><td>${safe(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td><button class="red" onclick="removeCart(${i})">Remove</button></td></tr>`).join("");
@@ -688,25 +717,31 @@ function renderCart(){
   const discount=Math.max(0,num($("sDiscount")?.value));
   $("cartTotal").textContent=money(Math.max(0,subtotal-discount));
 }
+
 function removeCart(i){cart.splice(i,1);renderCart();}
+
 function clearCart(){
   cart=[];if($("sDiscount"))$("sDiscount").value=0;
   if($("sPaid"))$("sPaid").value=0;renderCart();
 }
+
 function addMonths(date,months){
   const d=new Date(date+"T12:00:00");
   d.setMonth(d.getMonth()+months);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 function addDays(date,days){
   const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 function warrantyExpiry(p,date){
   const w=String(p.warranty||"0");
   if(w==="custom")return addDays(date,num(p.customDays));
   return addMonths(date,num(w));
 }
+
 function completeSale(){
   if(!cart.length)return alert("Cart is empty.");
   const subtotal=cart.reduce((s,x)=>s+x.qty*x.price,0);
@@ -750,10 +785,69 @@ function completeSale(){
     }
   });
   saveLocal();clearCart();refresh();alert("Sale saved successfully.");
-}function clearCustomer(){
+}function normalizePhone(phone){
+  let p=String(phone||"").replace(/\D/g,"");
+  if(p.startsWith("00"))p=p.slice(2);
+  if(p.startsWith("0"))p="92"+p.slice(1);
+  if(p.length===10&&p.startsWith("3"))p="92"+p;
+  return p;
+}
+
+function sendWhatsApp(phone,message){
+  const p=normalizePhone(phone);
+  if(!p)return alert("Enter a valid phone number first.");
+  window.open("https://wa.me/"+p+"?text="+encodeURIComponent(message),"_blank");
+}
+
+function sendSMS(phone,message){
+  const p=normalizePhone(phone);
+  if(!p)return alert("Enter a phone number first.");
+  window.location.href="sms:"+p+"?body="+encodeURIComponent(message);
+}
+
+function customerWhatsApp(id){
+  const x=db.customers.find(v=>v.id===id);if(!x)return;
+  sendWhatsApp(x.phone,`Assalam-o-Alaikum ${x.name}, Tashfeen Electric ke record ke mutabiq aap ka baqaya ${money(x.balance)} hai. Shukriya.`);
+}
+
+function customerSMS(id){
+  const x=db.customers.find(v=>v.id===id);if(!x)return;
+  sendSMS(x.phone,`Assalam-o-Alaikum ${x.name}, Tashfeen Electric ke record ke mutabiq aap ka baqaya ${money(x.balance)} hai. Shukriya.`);
+}
+
+function supplierWhatsApp(id){
+  const x=db.suppliers.find(v=>v.id===id);if(!x)return;
+  sendWhatsApp(x.phone,`Assalam-o-Alaikum ${x.name}, Tashfeen Electric ke record ke mutabiq aap ka payable balance ${money(x.balance)} hai. Shukriya.`);
+}
+
+function supplierSMS(id){
+  const x=db.suppliers.find(v=>v.id===id);if(!x)return;
+  sendSMS(x.phone,`Assalam-o-Alaikum ${x.name}, Tashfeen Electric ke record ke mutabiq aap ka payable balance ${money(x.balance)} hai. Shukriya.`);
+}
+
+function saleWhatsAppBill(id){
+  const sale=db.sales.find(x=>x.id===id);if(!sale)return;
+  const customer=db.customers.find(x=>x.id===sale.customerId);
+  if(!customer?.phone)return alert("Customer phone number is not available for this sale.");
+  const shop=db.settings?.shopName||"Tashfeen Electric & Electronics Store";
+  const msg=`${shop}\nDate: ${sale.date}\nCustomer: ${sale.customer}\nTotal: ${money(sale.total)}\nPaid: ${money(sale.paid)}\nDue: ${money(sale.due)}\nThank you.`;
+  sendWhatsApp(customer.phone,msg);
+}
+
+function saleSMSBill(id){
+  const sale=db.sales.find(x=>x.id===id);if(!sale)return;
+  const customer=db.customers.find(x=>x.id===sale.customerId);
+  if(!customer?.phone)return alert("Customer phone number is not available for this sale.");
+  const shop=db.settings?.shopName||"Tashfeen Electric & Electronics Store";
+  const msg=`${shop} | Date: ${sale.date} | Customer: ${sale.customer} | Total: ${money(sale.total)} | Paid: ${money(sale.paid)} | Due: ${money(sale.due)}`;
+  sendSMS(customer.phone,msg);
+}
+
+function clearCustomer(){
   ["cId","cName","cPhone","cAddress"].forEach(id=>$(id).value="");
   $("cBalance").value=0;
 }
+
 function saveCustomer(){
   const name=$("cName").value.trim();
   if(!name)return alert("Enter customer name.");
@@ -765,32 +859,39 @@ function saveCustomer(){
   if(old)Object.assign(old,item);else db.customers.push(item);
   saveLocal();clearCustomer();refresh();
 }
+
 function renderCustomers(){
   const body=$("customerRows");if(!body)return;
   const q=($("customerSearch")?.value||"").toLowerCase();
   body.innerHTML=db.customers.filter(x=>(x.name+" "+x.phone).toLowerCase().includes(q)).map(x=>`
     <tr><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${safe(x.address)}</td>
     <td>${money(x.balance)}</td><td>
+    <button class="green" onclick="customerWhatsApp('${safe(x.id)}')">WhatsApp</button>
+    <button class="gray" onclick="customerSMS('${safe(x.id)}')">SMS</button>
     <button onclick="editCustomer('${safe(x.id)}')">Edit</button>
     <button class="red" onclick="deleteCustomer('${safe(x.id)}')">Delete</button></td></tr>
   `).join("");
 }
+
 function editCustomer(id){
   const x=db.customers.find(v=>v.id===id);if(!x)return;
   $("cId").value=x.id;$("cName").value=x.name;$("cPhone").value=x.phone||"";
   $("cAddress").value=x.address||"";$("cBalance").value=num(x.balance);
   show("customers");
 }
+
 function deleteCustomer(id){
   const used=db.sales.some(s=>s.customerId===id)||db.entries.some(e=>e.customerId===id);
   if(used)return alert("This customer has linked sales or account records. Keep the record instead of deleting it.");
   if(!confirm("Delete customer?"))return;
   db.customers=db.customers.filter(x=>x.id!==id);saveLocal();refresh();
 }
+
 function clearSupplier(){
   ["supId","supName","supPhone","supAddress"].forEach(id=>$(id).value="");
   $("supBalance").value=0;
 }
+
 function saveSupplier(){
   const name=$("supName").value.trim();
   if(!name)return alert("Enter supplier name.");
@@ -802,32 +903,39 @@ function saveSupplier(){
   if(old)Object.assign(old,item);else db.suppliers.push(item);
   saveLocal();clearSupplier();refresh();
 }
+
 function renderSuppliers(){
   const body=$("supplierRows");if(!body)return;
   const q=($("supplierSearch")?.value||"").toLowerCase();
   body.innerHTML=db.suppliers.filter(x=>(x.name+" "+x.phone).toLowerCase().includes(q)).map(x=>`
     <tr><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${safe(x.address)}</td>
     <td>${money(x.balance)}</td><td>
+    <button class="green" onclick="supplierWhatsApp('${safe(x.id)}')">WhatsApp</button>
+    <button class="gray" onclick="supplierSMS('${safe(x.id)}')">SMS</button>
     <button onclick="editSupplier('${safe(x.id)}')">Edit</button>
     <button class="red" onclick="deleteSupplier('${safe(x.id)}')">Delete</button></td></tr>
   `).join("");
 }
+
 function editSupplier(id){
   const x=db.suppliers.find(v=>v.id===id);if(!x)return;
   $("supId").value=x.id;$("supName").value=x.name;$("supPhone").value=x.phone||"";
   $("supAddress").value=x.address||"";$("supBalance").value=num(x.balance);
   show("suppliers");
 }
+
 function deleteSupplier(id){
   const used=db.purchases.some(p=>p.supplierId===id)||db.entries.some(e=>e.supplierId===id);
   if(used)return alert("This supplier has linked purchase or payment records. Keep the record instead of deleting it.");
   if(!confirm("Delete supplier?"))return;
   db.suppliers=db.suppliers.filter(x=>x.id!==id);saveLocal();refresh();
 }
+
 function clearPurchase(){
   $("purchaseQty").value=1;$("purchasePrice").value="";
   $("purchasePaid").value=0;$("purchaseDate").value=today();
 }
+
 function savePurchase(){
   const p=db.products.find(x=>x.id===$("purchaseProduct").value);
   const s=db.suppliers.find(x=>x.id===$("purchaseSupplier").value);
@@ -846,6 +954,7 @@ function savePurchase(){
   });
   saveLocal();clearPurchase();refresh();alert("Purchase saved.");
 }
+
 function renderPurchases(){
   const body=$("purchaseRows");if(!body)return;
   body.innerHTML=db.purchases.map(x=>`
@@ -854,6 +963,7 @@ function renderPurchases(){
     <td>${money(x.paid)}</td><td><button class="red" onclick="deletePurchase('${safe(x.id)}')">Delete</button></td></tr>
   `).join("");
 }
+
 function deletePurchase(id){
   const pch=db.purchases.find(x=>x.id===id);if(!pch)return;
   const p=db.products.find(x=>x.id===pch.productId);
@@ -868,6 +978,7 @@ function deletePurchase(id){
   db.purchases=db.purchases.filter(x=>x.id!==id);
   saveLocal();refresh();
 }
+
 function renderWarranties(){
   const body=$("warrantyRows");if(!body)return;
   const q=($("warrantySearch")?.value||"").toLowerCase();
@@ -877,20 +988,26 @@ function renderWarranties(){
     <td>${safe(x.serial||"—")}</td><td>${safe(x.period)}</td><td>${safe(x.expiry)}</td><td>${status}</td></tr>`;
   }).join("");
 }
+
 function renderRecords(){
   const body=$("recordRows");if(!body)return;
   const q=($("recordSearch")?.value||"").toLowerCase();
   body.innerHTML=db.sales.filter(x=>(x.customer+" "+x.date).toLowerCase().includes(q)).slice().reverse().map(x=>`
     <tr><td>${safe(x.date)}</td><td>${safe(x.customer)}</td><td>${money(x.total)}</td>
     <td>${money(x.paid)}</td><td>${money(x.due)}</td>
-    <td><button onclick="printSale('${safe(x.id)}')">Print</button></td></tr>
+    <td>
+    <button class="green" onclick="saleWhatsAppBill('${safe(x.id)}')">WhatsApp Bill</button>
+    <button class="gray" onclick="saleSMSBill('${safe(x.id)}')">SMS Bill</button>
+    <button onclick="printSale('${safe(x.id)}')">Print</button></td></tr>
   `).join("");
 }
+
 function entryTypeChanged(){
   const type=$("entryType")?.value;
   $("recoveryCustomerWrap")?.classList.toggle("hidden",type!=="dueRecovery");
   $("paymentSupplierWrap")?.classList.toggle("hidden",type!=="supplierPayment");
 }
+
 function saveEntry(){
   const type=$("entryType").value,description=$("entryDescription").value.trim();
   const amount=num($("entryAmount").value),date=$("entryDate").value||today();
@@ -916,12 +1033,14 @@ function saveEntry(){
   }
   db.entries.push(entry);saveLocal();clearEntry();refresh();
 }
+
 function clearEntry(){
   $("entryDescription").value="";$("entryAmount").value="";
   $("entryDate").value=today();
   if($("recoveryCustomer"))$("recoveryCustomer").value="";
   if($("paymentSupplier"))$("paymentSupplier").value="";
 }
+
 function renderAccounts(){
   const body=$("accountRows");if(!body)return;
   body.innerHTML=db.entries.map(x=>`
@@ -941,6 +1060,7 @@ function renderAccounts(){
   $("oldDueRecovery").textContent=money(recovery);
   $("supplierPaymentsTotal").textContent=money(supplierPayments);
 }
+
 function deleteEntry(id){
   const entry=db.entries.find(x=>x.id===id);if(!entry)return;
   if(!confirm("Delete this entry? Linked customer/supplier balances will be reversed where applicable."))return;
@@ -954,6 +1074,7 @@ function deleteEntry(id){
   }
   db.entries=db.entries.filter(x=>x.id!==id);saveLocal();refresh();
 }
+
 function renderDashboard(){
   const sales=db.sales,total=sales.reduce((s,x)=>s+num(x.total),0);
   const cost=sales.reduce((s,x)=>s+(x.items||[]).reduce((a,i)=>a+num(i.qty)*num(i.cost),0),0);
@@ -982,7 +1103,9 @@ function renderDashboard(){
   $("welcomeText").textContent=isUrdu?"تاشفین الیکٹرک اینڈ الیکٹرونکس اسٹور میں خوش آمدید":"Welcome to Tashfeen Electric & Electronics Store";
   $("lowList").innerHTML=db.products.filter(x=>num(x.qty)<=num(x.min)).map(x=>`<p>${safe(x.name)} — Stock: ${num(x.qty)}</p>`).join("")||"<p>No low stock items.</p>";
   $("dashRecentSales").innerHTML=sales.slice(-5).reverse().map(x=>`<tr><td>${safe(x.date)}</td><td>${safe(x.customer)}</td><td>${money(x.total)}</td><td>${money(x.due)}</td></tr>`).join("");
-}function loadSettings(){
+}
+
+function loadSettings(){
   const s=db.settings||{};
   const fields={
     shopName:"shopName",address:"shopAddress",
@@ -995,6 +1118,7 @@ function renderDashboard(){
     if($(id))$(id).value=s[key]||"";
   });
 }
+
 function saveSettings(){
   db.settings={
     shopName:$("shopName").value.trim(),
@@ -1010,6 +1134,7 @@ function saveSettings(){
   };
   saveLocal();alert("Settings saved on this device.");
 }
+
 function downloadBackup(){
   saveLocal();
   const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
@@ -1019,6 +1144,7 @@ function downloadBackup(){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
 function restoreBackup(event){
   const file=event.target.files[0];if(!file)return;
   if(!confirm("Restore will replace current device data. Have you downloaded a backup of current data?")){
@@ -1038,6 +1164,7 @@ function restoreBackup(event){
   };
   reader.readAsText(file);
 }
+
 async function cloudBackup(){
   if(currentRole!=="admin"||!cloudDB||!currentUser)return alert("Only logged-in Admin can make cloud backup.");
   if(!confirm("Upload this device's data to cloud?"))return;
@@ -1050,6 +1177,7 @@ async function cloudBackup(){
     alert("Cloud backup completed.");
   }catch(e){alert("Cloud backup failed: "+e.message);}
 }
+
 async function cloudRestore(){
   if(currentRole!=="admin"||!cloudDB||!currentUser)return alert("Only logged-in Admin can restore cloud backup.");
   if(!confirm("Cloud restore will replace all current device data. Continue?"))return;
@@ -1062,6 +1190,7 @@ async function cloudRestore(){
     alert("Cloud data restored.");
   }catch(e){alert("Cloud restore failed: "+e.message);}
 }
+
 async function changeOwnPassword(){
   if(!firebaseAuth||!firebaseAuth.currentUser)return alert("Online login is required to change your password.");
   const current=$("currentPassword").value,newPass=$("newPassword").value;
@@ -1076,6 +1205,7 @@ async function changeOwnPassword(){
     alert("Your password has been changed.");
   }catch(e){alert("Password change failed: "+e.message);}
 }
+
 async function resetStaffPassword(){
   if(currentRole!=="admin"||!firebaseAuth)return alert("Only logged-in Admin can send a staff password reset email.");
   const email=$("staffResetEmail").value.trim();
@@ -1085,6 +1215,7 @@ async function resetStaffPassword(){
     alert("Password reset email sent to "+email);
   }catch(e){alert("Could not send reset email: "+e.message);}
 }
+
 function toggleLang(){
   isUrdu=!isUrdu;
   document.documentElement.dir=isUrdu?"rtl":"ltr";
@@ -1111,27 +1242,31 @@ function toggleLang(){
     }
   });
 }
+
 function printShopInfo(){
   const s=db.settings||{};
   const w=window.open("","_blank");
   if(!w)return alert("Allow pop-ups to print.");
   w.document.write(`
     <!DOCTYPE html><html><head><title>Shop Details</title>
-    <style>body{font-family:Arial;padding:25px;text-align:center}
-    h2{margin-bottom:8px}p{margin:7px}.print-stamp{border:3px double #111;border-radius:50%;width:110px;height:110px;display:flex;align-items:center;justify-content:center;margin:35px auto;font-weight:bold}
-    @media print{body{color:#000}}</style></head><body>
+    <style>
+    body{font-family:Arial;padding:25px;text-align:center}
+    h2{margin-bottom:8px}p{margin:7px}
+    .print-stamp{border:3px double #111;border-radius:50%;width:110px;height:110px;display:flex;align-items:center;justify-content:center;margin:35px auto;font-weight:bold}
+    </style></head><body>
     <h2>${safe(s.shopName||"Tashfeen Electric & Electronics Store")}</h2>
     <p>${safe(s.address||"")}</p>
     <p>${safe(s.phone1||"")} ${safe(s.phone2||"")}</p>
     <p>${safe(s.owner1Name||"")} ${safe(s.owner1Phone||"")}</p>
     <p>${safe(s.owner2Name||"")} ${safe(s.owner2Phone||"")}</p>
     <p>${safe(s.email||"")}</p><p>${safe(s.note||"")}</p>
-    <div class="print-stamp">TASHFEEN<br>STORE STAMP</div>
+    <div class="print-stamp">TASHFEEN<br> ELECTRIC</div>
     <script>window.onload=()=>window.print();<\/script>
     </body></html>
   `);
   w.document.close();
 }
+
 function printSale(id){
   const sale=db.sales.find(x=>x.id===id);if(!sale)return;
   const s=db.settings||{};
@@ -1156,9 +1291,10 @@ function printSale(id){
     @media print{.print-actions{display:none}}
     </style></head><body>
     <div class="print-actions">
-      <button onclick="document.body.style.color='#000';window.print()">Print / Black & White</button>
-      <button onclick="window.print()">Print</button>
+      <button onclick="document.body.classList.remove('bw');window.print()">Colour Print</button>
+      <button onclick="document.body.classList.add('bw');window.print()">Black & White Print</button>
     </div>
+    <style>.bw *{color:#000!important;background:#fff!important;border-color:#000!important}</style>
     <h2>${safe(s.shopName||"Tashfeen Electric & Electronics Store")}</h2>
     <p>${safe(s.address||"")}</p>
     <p>${safe(s.phone1||"")} ${safe(s.phone2||"")}</p>
@@ -1176,7 +1312,7 @@ function printSale(id){
       <h3>Due: ${money(sale.due)}</h3>
     </div>
     <div class="sign">
-      <div class="stamp">TASHFEEN<br>STORE STAMP</div>
+      <div class="stamp">TASHFEEN<br>ELECTRIC</div>
       <div class="signature">Authorized Signature</div>
     </div>
     <script>window.onload=()=>window.print();<\/script>
@@ -1184,6 +1320,7 @@ function printSale(id){
   `);
   w.document.close();
 }
+
 function startBarcodeCamera(){
   alert("Camera barcode scanning is not enabled. You can enter the barcode manually.");
 }
@@ -1193,45 +1330,43 @@ function initApp(){
 
   if(typeof firebase!=="undefined"){
     try{
-      if(!firebase.apps.length){
-        firebase.initializeApp(firebaseConfig);
-      }
-
+      if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
       firebaseAuth=firebase.auth();
       cloudDB=firebase.firestore();
 
       firebaseAuth.onAuthStateChanged(async function(user){
+        if(!authInitialCheck)return;
+        authInitialCheck=false;
+
         if(!user){
           currentUser=null;
           currentRole="offline";
-          document.body.classList.remove("sessionOn");
+          document.body.classList.remove("authChecking","sessionOn");
           $("loginGate").classList.remove("hidden");
           return;
         }
 
         try{
-          const userDoc=await cloudDB
-            .collection("Users")
-            .doc(user.uid)
-            .get();
+          const userDoc=await cloudDB.collection("Users").doc(user.uid).get();
 
           if(!userDoc.exists){
             await firebaseAuth.signOut();
+            document.body.classList.remove("authChecking");
             $("loginMessage").textContent="User profile not found.";
             return;
           }
 
           const profile=userDoc.data();
 
-          if(profile.active===false || profile.status==="disabled"){
+          if(profile.active===false||profile.status==="disabled"){
             await firebaseAuth.signOut();
+            document.body.classList.remove("authChecking");
             $("loginMessage").textContent="This account is disabled.";
             return;
           }
 
           currentUser=user;
           currentRole=String(profile.role||"staff").toLowerCase();
-
           loadLocal();
           setSession();
           refresh();
@@ -1239,14 +1374,22 @@ function initApp(){
 
         }catch(error){
           console.error("Session restore error:",error);
-          $("loginMessage").textContent=
-            "Session check failed: "+error.message;
+          document.body.classList.remove("authChecking");
+          $("loginMessage").textContent="Session check failed: "+error.message;
+          $("loginGate").classList.remove("hidden");
         }
       });
 
     }catch(error){
       console.error("Firebase initialization error:",error);
+      authInitialCheck=false;
+      document.body.classList.remove("authChecking");
+      $("loginGate").classList.remove("hidden");
     }
+  }else{
+    authInitialCheck=false;
+    document.body.classList.remove("authChecking");
+    $("loginGate").classList.remove("hidden");
   }
 
   refresh();
